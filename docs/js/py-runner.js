@@ -19,13 +19,47 @@
     "https://cdn.jsdelivr.net/pyodide/v" + PYODIDE_VERSION + "/full/";
   var pyodideReady = null; // Promise<Pyodide> — ერთხელ იქმნება
 
+  // UI-ის ტექსტები ენის მიხედვით (ქართული ნაგულისხმევია, /en/ გვერდებზე ინგლისური)
+  var STRINGS = {
+    ka: {
+      loadFailed: "ვერ ჩაიტვირთა: ",
+      inputPrompt: "⌨️ შეიყვანე მონაცემი:",
+      editorLabel: "Python კოდის რედაქტორი",
+      run: "▶ გაშვება",
+      reset: "↺ თავიდან",
+      running: "⏳ მუშავდება...",
+      loading: "⏳ Python იტვირთება (პირველ ჯერზე ~რამდენიმე წამი)...",
+      noOutput: "(პროგრამამ არაფერი დაბეჭდა)",
+      done: "✅ დასრულდა",
+      error: "⚠️ შეცდომა",
+    },
+    en: {
+      loadFailed: "Failed to load: ",
+      inputPrompt: "⌨️ Enter a value:",
+      editorLabel: "Python code editor",
+      run: "▶ Run",
+      reset: "↺ Reset",
+      running: "⏳ Running...",
+      loading: "⏳ Loading Python (the first time takes a few seconds)...",
+      noOutput: "(the program printed nothing)",
+      done: "✅ Done",
+      error: "⚠️ Error",
+    },
+  };
+
+  function t(key) {
+    var lang = (document.documentElement.lang || "").toLowerCase();
+    var isEn = lang.indexOf("en") === 0 || /(^|\/)en\//.test(location.pathname);
+    return (isEn ? STRINGS.en : STRINGS.ka)[key];
+  }
+
   function loadScript(src) {
     return new Promise(function (resolve, reject) {
       var s = document.createElement("script");
       s.src = src;
       s.onload = resolve;
       s.onerror = function () {
-        reject(new Error("ვერ ჩაიტვირთა: " + src));
+        reject(new Error(t("loadFailed") + src));
       };
       document.head.appendChild(s);
     });
@@ -51,7 +85,7 @@
     if (!pyodideReady) {
       window.__gisPyPrompt = function (p) {
         var label =
-          p && String(p).trim() ? String(p) : "⌨️ შეიყვანე მონაცემი:";
+          p && String(p).trim() ? String(p) : t("inputPrompt");
         return window.prompt(label);
       };
       pyodideReady = loadScript(PYODIDE_INDEX + "pyodide.js")
@@ -80,7 +114,7 @@
     var textarea = document.createElement("textarea");
     textarea.className = "py-editor__code";
     textarea.spellcheck = false;
-    textarea.setAttribute("aria-label", "Python კოდის რედაქტორი");
+    textarea.setAttribute("aria-label", t("editorLabel"));
     textarea.value = initial;
     textarea.rows = Math.max(3, initial.split("\n").length);
 
@@ -90,12 +124,12 @@
     var runBtn = document.createElement("button");
     runBtn.type = "button";
     runBtn.className = "py-editor__run";
-    runBtn.textContent = "▶ გაშვება";
+    runBtn.textContent = t("run");
 
     var resetBtn = document.createElement("button");
     resetBtn.type = "button";
     resetBtn.className = "py-editor__reset";
-    resetBtn.textContent = "↺ თავიდან";
+    resetBtn.textContent = t("reset");
 
     var status = document.createElement("span");
     status.className = "py-editor__status";
@@ -141,8 +175,8 @@
       output.classList.remove("py-editor__output--error");
       output.textContent = "";
       status.textContent = pyodideReady
-        ? "⏳ მუშავდება..."
-        : "⏳ Python იტვირთება (პირველ ჯერზე ~რამდენიმე წამი)...";
+        ? t("running")
+        : t("loading");
 
       var buffer = "";
       getPyodide()
@@ -159,18 +193,18 @@
               output.textContent = buffer;
             },
           });
-          status.textContent = "⏳ მუშავდება...";
+          status.textContent = t("running");
           return pyodide.runPythonAsync(textarea.value);
         })
         .then(function () {
-          if (!buffer) output.textContent = "(პროგრამამ არაფერი დაბეჭდა)";
-          status.textContent = "✅ დასრულდა";
+          if (!buffer) output.textContent = t("noOutput");
+          status.textContent = t("done");
         })
         .catch(function (err) {
           output.classList.add("py-editor__output--error");
           output.textContent =
             (buffer ? buffer + "\n" : "") + String(err.message || err);
-          status.textContent = "⚠️ შეცდომა";
+          status.textContent = t("error");
         })
         .then(function () {
           runBtn.disabled = false;
