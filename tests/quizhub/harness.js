@@ -57,7 +57,7 @@ async function boot(enginePath, subjects, opts = {}) {
   const window = { QUIZ_SUBJECTS: subjects.slice() };
   const ctx = vm.createContext({
     window, document, Node: Node_, URL, Promise, console,
-    location: { href: "http://localhost/Quiz/" }, setTimeout: () => 0, confirm: () => true,
+    location: { href: opts.href || "http://localhost/Quiz/" }, setTimeout: () => 0, confirm: () => true,
     localStorage: { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) },
   });
   vm.runInContext(`Math.random = (${makeRandom.toString()})(${opts.seed || 12345});`, ctx);
