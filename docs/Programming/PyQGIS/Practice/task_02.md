@@ -4,7 +4,7 @@
 
 **მონაცემები:** `sample_data/practice/osm/` (`gis_osm_places_free_1`, `gis_osm_adminareas_a_free_1`, `gis_osm_roads_free_Batumi`; OpenStreetMap, EPSG:4326). ყველა OSM შრე ერთ არქივად: [`OSM_shp_PyQGIS.zip`](https://github.com/GIS-Edu-Georgia/GIS_OS_Doc/releases/download/osm-data-v1/OSM_shp_PyQGIS.zip)
 
-აქ და შემდეგ ამოხსნებში გამოიყენება [ზოგადი დამხმარე კოდი](index.md#ამოხსნები).
+აქ და შემდეგ ამოხსნებში გამოიყენება [ზოგადი დამხმარე კოდი](index.md#solutions).
 
 !!! danger "სავალდებულოა: იმუშავეთ ასლზე"
     ობიექტების წაშლა და ველების დამატება ხდება **პირდაპირ ფაილში**. სანამ დაიწყებთ, დააკოპირეთ შრეები (`.shp`, `.shx`, `.dbf`, `.prj`, `.cpg`) თქვენს `shp` საქაღალდეში და მუშაობა მხოლოდ ასლზე აწარმოეთ.
