@@ -41,7 +41,11 @@
 
   function loadState() {
     var d = { lang: "ka", shuffle: true, exam: false, progress: {}, session: null };
-    try { return Object.assign(d, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { return d; }
+    try { Object.assign(d, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+    // Start in the page's language (English pages live under /en/); the KA/EN chip still switches.
+    var pl = (document.documentElement.lang || "").toLowerCase();
+    d.lang = pl.indexOf("en") === 0 || /(^|\/)en\//.test(location.pathname) ? "en" : "ka";
+    return d;
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function t(k) { return I18N[S.lang][k]; }
