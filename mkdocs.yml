@@ -62,6 +62,10 @@ theme:
       quote: octicons/quote-16
 
 # Plugins
+# Local hooks: keeps .ipynb files as pages when the i18n plugin rebuilds the file list
+hooks:
+  - hooks/notebook_pages.py
+
 plugins:
   - search
   - i18n:
@@ -346,6 +350,7 @@ plugins:
   - mkdocs-jupyter:
       execute: false
       include_source: true
+      ignore_h1_titles: true   # keep the nav labels from mkdocs.yml instead of the notebook's first heading
   # სურვილისამებრ: ძველი ბმულების რედირექტები (.md → ახალი მისამართები)
   # - redirects:
   #     redirect_maps:
