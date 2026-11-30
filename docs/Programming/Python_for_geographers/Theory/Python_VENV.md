@@ -38,7 +38,7 @@ python -m venv venv
 ### 2. გააქტიურება  
 - **Windows-ზე**  
 ```bash
-.env\Scriptsctivate
+.\venv\Scripts\activate
 ```
 - **macOS/Linux-ზე**  
 ```bash

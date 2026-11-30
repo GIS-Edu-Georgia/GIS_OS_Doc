@@ -1,8 +1,8 @@
 # 🌍 შესავალი GIS ტექნოლოგიაში მოსწავლეებისთვის
 
 
-<p align="center">
-  <img src="Files/qr-code.png" alt="QR კოდი დოკუმენტაციისთვის" width="150">
+<p align="center" markdown>
+![QR კოდი დოკუმენტაციისთვის](Files/qr-code.png){ width="150" }
 </p>
 
 
