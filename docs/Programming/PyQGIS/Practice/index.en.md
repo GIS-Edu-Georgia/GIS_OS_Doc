@@ -6,7 +6,7 @@ This section collects practical assignments for students. Every operation must b
 |---|----------|--------|
 | 1 | [Assignment 1](task_01.md) | Creating a layer, deleting fields, XY, area/perimeter (UTM), duplicates |
 | 2 | [Assignment 2](task_02.md) | Attribute and spatial selection, deleting, clipping, DMS → decimal, lengths (ellipsoid/UTM) |
-| 3 | [Assignment 3](task_03.md) | Coming soon |
+| 3 | [Assignment 3](task_03.md) | Attribute selection and export, merging layers, deleting, lat/long and X/Y (UTM), export to a table |
 | 4 | [Assignment 4](task_04.md) | Filter, geometry conversion, creating a layer, coordinate conversion |
 | 5 | [Assignment 5](task_05.md) | Raster statistics, reclassification, histogram, contour lines |
 
