@@ -212,3 +212,15 @@ test("Quiz hub: English pages (/en/) list the same subjects and point data-base 
     assert.ok(fs.readFileSync(enFile, "utf8").includes('data-base="' + base + '"'), "data-base in " + en.join("/"));
   }
 });
+
+test("Quiz hub: English pages start in English even when Georgian was saved; Georgian pages keep the saved choice", async () => {
+  const subjects = loadSubjects(EXISTING);
+  const saved = { storage: { "gisosdoc:quizhub:v1": JSON.stringify({ lang: "ka" }) } };
+  const chip = (h) => textOf(find(h.root, (e) => e.tag === "button" && e.className === "qh-chip")[0]);
+  const en = await boot(NEW, subjects, { ...saved, href: "http://localhost/en/Quiz/" });
+  assert.strictEqual(chip(en), "EN → KA", "English page, saved ka -> English");
+  const ka = await boot(NEW, subjects, saved);
+  assert.strictEqual(chip(ka), "KA → EN", "Georgian page, saved ka -> Georgian");
+  const kaEn = await boot(NEW, subjects, { storage: { "gisosdoc:quizhub:v1": JSON.stringify({ lang: "en" }) } });
+  assert.strictEqual(chip(kaEn), "EN → KA", "Georgian page, saved en -> English (unchanged behaviour)");
+});

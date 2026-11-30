@@ -6,7 +6,13 @@
   // გვერდები, სადაც ბეჭდვის ღილაკი არ გამოჩნდეს (მაგ. მთავარი გვერდი).
   function isExcluded() {
     var path = location.pathname.replace(/index\.html$/, "");
-    return path === "/" || path === "";
+    return path === "/" || path === "" || path === "/en/";
+  }
+
+  // English pages live under /en/ (mkdocs-static-i18n); <html lang> is set too.
+  function isEnglish() {
+    var lang = (document.documentElement.lang || "").toLowerCase();
+    return lang.indexOf("en") === 0 || /(^|\/)en\//.test(location.pathname);
   }
 
   function addButton() {
@@ -17,9 +23,11 @@
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "print-page-btn";
-    btn.title = "ამ გვერდის ბეჭდვა";
-    btn.setAttribute("aria-label", "ამ გვერდის ბეჭდვა");
-    btn.innerHTML = "🖨️ ბეჭდვა";
+    var en = isEnglish();
+    var label = en ? "Print this page" : "ამ გვერდის ბეჭდვა";
+    btn.title = label;
+    btn.setAttribute("aria-label", label);
+    btn.innerHTML = en ? "🖨️ Print" : "🖨️ ბეჭდვა";
     btn.addEventListener("click", function () {
       window.print();
     });

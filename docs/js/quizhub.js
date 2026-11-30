@@ -41,7 +41,19 @@
 
   function loadState() {
     var d = { lang: "ka", shuffle: true, exam: false, progress: {}, session: null };
-    try { return Object.assign(d, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { return d; }
+    try { Object.assign(d, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+    // English pages (under /en/) always start in English; elsewhere the saved choice applies.
+    // The KA/EN chip still switches.
+    if (isEnglishPage()) d.lang = "en";
+    return d;
+  }
+  function isEnglishPage() {
+    try {
+      var de = document.documentElement;
+      var pl = (de && de.lang ? de.lang : "").toLowerCase();
+      var path = (location && (location.pathname || location.href)) || "";
+      return pl.indexOf("en") === 0 || /(^|\/)en\//.test(path.replace(/^[a-z]+:\/\/[^/]+/i, ""));
+    } catch (e) { return false; }
   }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   function t(k) { return I18N[S.lang][k]; }
