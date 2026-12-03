@@ -52,6 +52,9 @@ android {
             // Release builds must be signed with the Play upload key
             // (see android/key.properties.example). Never fall back to debug keys.
             signingConfig = signingConfigs.getByName("release")
+            // Local testing only: install next to the Play version.
+            // flutter build apk --android-project-arg=sideBySide=true
+            if (project.hasProperty("sideBySide")) applicationIdSuffix = ".test"
         }
     }
 }

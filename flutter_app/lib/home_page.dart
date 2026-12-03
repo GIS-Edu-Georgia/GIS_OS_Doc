@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
+import 'search.dart';
 import 'storage.dart';
 
 const primaryUrl = 'https://osdoc.qgis.ge/';
@@ -22,6 +23,7 @@ class _HomePageState extends State<HomePage> {
   late final WebViewController _controller;
   final _bookmarks = BookmarkStore();
   final _settings = SettingsStore();
+  final _history = HistoryStore();
   int _progress = 0;
   bool _loading = true;
   final ValueNotifier<({int done, int total, bool finished})> _dl =
@@ -123,7 +125,41 @@ class _HomePageState extends State<HomePage> {
     final uri = Uri.tryParse(url);
     if (uri != null && uri.scheme == 'https' && uri.host == 'osdoc.qgis.ge') {
       await _settings.setLastUrl(url);
+      var title = (await _controller.getTitle())?.trim() ?? '';
+      title = title.replaceAll(RegExp(r'\s*-\s*GIS OS Docs\s*$'), '');
+      await _history.add(title.isEmpty ? url : title, url);
     }
+  }
+
+  Future<void> _openSearch() async {
+    final url = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(builder: (_) => const SearchPage()),
+    );
+    if (url != null) await _controller.loadRequest(Uri.parse(url));
+  }
+
+  Future<void> _showHistory() async {
+    final list = await _history.all();
+    if (!mounted) return;
+    if (list.isEmpty) {
+      _toast('ისტორია ცარიელია');
+      return;
+    }
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) => _BookmarksSheet(
+        heading: 'ისტორია',
+        searchHint: 'ძიება ისტორიაში',
+        bookmarks: list,
+        onOpen: (b) {
+          Navigator.pop(ctx);
+          _controller.loadRequest(Uri.parse(b.url));
+        },
+        onDelete: (b) => _history.remove(b.url),
+      ),
+    );
   }
 
   Future<void> _loadOffline() => _controller.loadFlutterAsset(offlineAsset);
@@ -238,6 +274,8 @@ class _HomePageState extends State<HomePage> {
       context: context,
       isScrollControlled: true,
       builder: (ctx) => _BookmarksSheet(
+        heading: 'სანიშნეები',
+        searchHint: 'ძიება სანიშნეებში',
         bookmarks: list,
         onOpen: (b) async {
           Navigator.pop(ctx);
@@ -394,6 +432,11 @@ class _HomePageState extends State<HomePage> {
           title: const Text('GIS OS DOC'),
           actions: [
             IconButton(
+              tooltip: 'ძიება',
+              icon: const Icon(Icons.search),
+              onPressed: _openSearch,
+            ),
+            IconButton(
               tooltip: 'განახლება',
               icon: const Icon(Icons.refresh),
               onPressed: _reload,
@@ -407,6 +450,8 @@ class _HomePageState extends State<HomePage> {
                     _addBookmark();
                   case 'list':
                     _showBookmarks();
+                  case 'history':
+                    _showHistory();
                   case 'font':
                     _showFontSize();
                   case 'offline':
@@ -417,6 +462,7 @@ class _HomePageState extends State<HomePage> {
                 PopupMenuItem(value: 'share', child: Text('გაზიარება')),
                 PopupMenuItem(value: 'add', child: Text('სანიშნეს დამატება')),
                 PopupMenuItem(value: 'list', child: Text('სანიშნეები')),
+                PopupMenuItem(value: 'history', child: Text('ისტორია')),
                 PopupMenuItem(value: 'font', child: Text('შრიფტის ზომა')),
                 PopupMenuItem(
                   value: 'offline',
@@ -442,11 +488,15 @@ class _HomePageState extends State<HomePage> {
 
 class _BookmarksSheet extends StatefulWidget {
   const _BookmarksSheet({
+    required this.heading,
+    required this.searchHint,
     required this.bookmarks,
     required this.onOpen,
     required this.onDelete,
   });
 
+  final String heading;
+  final String searchHint;
   final List<Bookmark> bookmarks;
   final void Function(Bookmark) onOpen;
   final Future<void> Function(Bookmark) onDelete;
@@ -483,10 +533,10 @@ class _BookmarksSheetState extends State<_BookmarksSheet> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Padding(
-                padding: EdgeInsets.all(16),
+              Padding(
+                padding: const EdgeInsets.all(16),
                 child: Text(
-                  'სანიშნეები',
+                  widget.heading,
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                 ),
               ),
@@ -494,10 +544,10 @@ class _BookmarksSheetState extends State<_BookmarksSheet> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                   child: TextField(
-                    decoration: const InputDecoration(
-                      prefixIcon: Icon(Icons.search),
-                      hintText: 'ძიება სანიშნეებში',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      prefixIcon: const Icon(Icons.search),
+                      hintText: widget.searchHint,
+                      border: const OutlineInputBorder(),
                       isDense: true,
                     ),
                     onChanged: (v) => setState(() => _query = v),

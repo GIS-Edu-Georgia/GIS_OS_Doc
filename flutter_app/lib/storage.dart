@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_android/shared_preferences_android.dart';
 
@@ -48,4 +50,39 @@ class SettingsStore {
   Future<String?> lastUrl() => _prefs.getString('last_url');
 
   Future<void> setLastUrl(String url) => _prefs.setString('last_url', url);
+}
+
+/// Recently opened pages, newest first (max 50), kept on the phone only.
+class HistoryStore {
+  final SharedPreferencesAsync _prefs = _open('settings');
+  static const _max = 50;
+
+  Future<List<Bookmark>> all() async {
+    final raw = await _prefs.getString('history');
+    if (raw == null) return [];
+    try {
+      return [
+        for (final e in jsonDecode(raw) as List)
+          Bookmark(e['t'] as String, e['u'] as String),
+      ];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> add(String title, String url) async {
+    final list = (await all()).where((b) => b.url != url).toList();
+    list.insert(0, Bookmark(title, url));
+    await _save(list.take(_max).toList());
+  }
+
+  Future<void> remove(String url) async =>
+      _save((await all()).where((b) => b.url != url).toList());
+
+  Future<void> _save(List<Bookmark> list) => _prefs.setString(
+    'history',
+    jsonEncode([
+      for (final b in list) {'t': b.title, 'u': b.url},
+    ]),
+  );
 }
