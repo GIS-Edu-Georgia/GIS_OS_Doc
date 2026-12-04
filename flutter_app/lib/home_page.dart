@@ -183,22 +183,28 @@ class _HomePageState extends State<HomePage> {
       return NavigationDecision.prevent;
     }
 
-    // Non-web schemes (mailto:, tel:, intent:) go to the system.
-    if (!{
-      'http',
-      'https',
-      'file',
-      'about',
-      'data',
-      'blob',
-    }.contains(uri.scheme)) {
-      launchUrl(
-        uri,
-        mode: LaunchMode.externalApplication,
-      ).catchError((_) => false);
-      return NavigationDecision.prevent;
+    // Embedded content (e.g. video frames) stays inside the page.
+    if (!request.isMainFrame ||
+        {'file', 'about', 'data', 'blob'}.contains(uri.scheme)) {
+      return NavigationDecision.navigate;
     }
-    return NavigationDecision.navigate;
+    final isWeb = uri.scheme == 'http' || uri.scheme == 'https';
+    if (isWeb && uri.host == Uri.parse(primaryUrl).host) {
+      return NavigationDecision.navigate;
+    }
+
+    // Everything else (other websites such as social networks, mailto:, tel:)
+    // opens in the browser or the matching app, never inside our WebView.
+    _openExternally(uri);
+    return NavigationDecision.prevent;
+  }
+
+  Future<void> _openExternally(Uri uri) async {
+    var opened = false;
+    try {
+      opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } catch (_) {}
+    if (!opened) _toast('ბმული ვერ გაიხსნა');
   }
 
   Future<void> _onSslError(SslAuthError error) async {
