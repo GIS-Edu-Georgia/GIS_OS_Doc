@@ -291,6 +291,12 @@ plugins:
             "პაკეტების მართვა": "Package management"
             "ფაილური სისტემის იერარქია (FHS)": "Filesystem hierarchy (FHS)"
             "პრაქტიკა: პირველი კვირა": "Practice: first week"
+            "პრაქტიკა: ადმინისტრირება": "Practice: administration"
+            "ფაილები და რედაქტორები": "Files and editors"
+            "უფლებები და მომხმარებლები": "Permissions and users"
+            "პროცესები და systemd": "Processes and systemd"
+            "ქსელი და backup": "Network and backup"
+            "დაცვისთვის": "Defense prep"
             "ბრძანებების ცნობარი": "Command reference"
             "დღე 1: შესვლა და გარემო": "Day 1: Login and environment"
             "დღე 2: საქაღალდეები და გზები": "Day 2: Directories and paths"
@@ -730,6 +736,16 @@ nav:
             - 'შეცდომების კატალოგი': Dev_ops/Fundamentals/linux-week1/errors.md
             - 'დაცვა და ჩაბარება': Dev_ops/Fundamentals/linux-week1/defense.md
             - 'თვითშემოწმება': Dev_ops/Fundamentals/linux-week1/self-check.md
+          - 'პრაქტიკა: ადმინისტრირება':
+            - 'მთავარი': Dev_ops/Fundamentals/linux-practice2/index.md
+            - 'ბრძანებების ცნობარი': Dev_ops/Fundamentals/linux-practice2/commands.md
+            - 'ფაილები და რედაქტორები': Dev_ops/Fundamentals/linux-practice2/block-a.md
+            - 'უფლებები და მომხმარებლები': Dev_ops/Fundamentals/linux-practice2/block-b.md
+            - 'პროცესები და systemd': Dev_ops/Fundamentals/linux-practice2/block-c.md
+            - 'ქსელი და backup': Dev_ops/Fundamentals/linux-practice2/block-d.md
+            - 'შეცდომების კატალოგი': Dev_ops/Fundamentals/linux-practice2/errors.md
+            - 'დაცვისთვის': Dev_ops/Fundamentals/linux-practice2/defense.md
+            - 'თვითშემოწმება': Dev_ops/Fundamentals/linux-practice2/self-check.md
           - 'System Update': Dev_ops/Fundamentals/tasks/task5.md
           - 'User and Permission Management': Dev_ops/Fundamentals/tasks/task6.md
         - 'ქსელი და უსაფრთხოება':

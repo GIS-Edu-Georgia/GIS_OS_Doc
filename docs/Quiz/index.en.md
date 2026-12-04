@@ -1,6 +1,6 @@
 # Quizzes
 
-<div id="quizhub" data-base="../../Quiz/data/" data-subjects="gis,pyqgis,cpp,devops-linux,devops-linuxweek1,devops-network,devops-bash,devops-git,devops-nginx,devops-docker,devops-cicd,devops-k8s,devops-backup,devops-cheatsheet,devops-vim">
+<div id="quizhub" data-base="../../Quiz/data/" data-subjects="gis,pyqgis,cpp,devops-linux,devops-linuxweek1,devops-linuxpractice2,devops-network,devops-bash,devops-git,devops-nginx,devops-docker,devops-cicd,devops-k8s,devops-backup,devops-cheatsheet,devops-vim">
   <noscript>JavaScript is required for the quiz.</noscript>
 </div>
 
