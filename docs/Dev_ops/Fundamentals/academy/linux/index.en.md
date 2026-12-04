@@ -20,4 +20,4 @@ flowchart LR
 | 5 | [Processes](processes.md) | `ps`, `kill`, signals |
 | 6 | [Package management](package-management.md) | `apt`, `dpkg` |
 
-**Related material:** [FHS: the filesystem hierarchy](../../linux/filesystem-hierarchy.md) · [Linux Cheat Sheet](../../linux/cheatsheet.md) · [Practice: the first week](../../linux-week1/index.md) · [Quizzes](../../quiz.md) · [Command reference](../../commands.md)
+**Related material:** [FHS: the filesystem hierarchy](../../linux/filesystem-hierarchy.md) · [Linux Cheat Sheet](../../linux/cheatsheet.md) · [Practice: the first week](../../linux-week1/index.md) · [Practice: administration](../../linux-practice2/index.md) · [Quizzes](../../quiz.md) · [Command reference](../../commands.md)
