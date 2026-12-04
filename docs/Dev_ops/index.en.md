@@ -43,7 +43,7 @@ Every page belongs to [Track A](Fundamentals/index.md).
 | Topic | Where |
 |---|---|
 | Environment | [Installing VirtualBox](Fundamentals/setup/setup-virtualbox.md), [Installing Ubuntu](Fundamentals/setup/setup-ubuntu.md), [Virtual Machine (Task 1)](Fundamentals/tasks/task1.md) |
-| Linux | [Linux Academy](Fundamentals/academy/linux/index.md), [Filesystem hierarchy](Fundamentals/linux/filesystem-hierarchy.md), [Linux Cheat Sheet](Fundamentals/linux/cheatsheet.md), [User and Permission Management](Fundamentals/tasks/task6.md), [Practice: the first week](Fundamentals/linux-week1/index.md) |
+| Linux | [Linux Academy](Fundamentals/academy/linux/index.md), [Filesystem hierarchy](Fundamentals/linux/filesystem-hierarchy.md), [Linux Cheat Sheet](Fundamentals/linux/cheatsheet.md), [User and Permission Management](Fundamentals/tasks/task6.md), [Practice: the first week](Fundamentals/linux-week1/index.md), [Practice: administration](Fundamentals/linux-practice2/index.md) |
 | Networking and security | [Network Setup](Fundamentals/tasks/task2.md), [SSH Configuration](Fundamentals/tasks/task4.md), [Firewall Setup](Fundamentals/tasks/task7.md), [Network Diagnostics](Fundamentals/tasks/task22.md), [Security Audit](Fundamentals/tasks/task23.md) |
 | Web server | [Web Server Installation](Fundamentals/tasks/task8.md), [Reverse Proxy Configuration](Fundamentals/tasks/task16.md), [SSL Certificate](Fundamentals/tasks/task17.md) |
 | Docker | [Docker Installation](Fundamentals/tasks/task14.md), [Containerized Application](Fundamentals/tasks/task15.md), [Docker infrastructure](Fundamentals/production/docker-infrastructure.md) |
