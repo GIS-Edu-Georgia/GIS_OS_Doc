@@ -59,7 +59,6 @@ Dev Ops სექცია გასწავლით, როგორ გა�
 | GeoServer | [Java Heap და Dump](GeoServer/Theory/Java_Heap_and_Dump_GeoServer.md) |
 | Web სერვერი | [HTTP მეთოდები GIS სტეკში](Web_server/http.md) |
 | Cloud | [ღრუბლოვანი გამოთვლები GIS-ში](Cloud/cloud-computing-gis.md) |
-| ხელსაწყოები | [curl](Other/curl.md) |
 
 !!! note "ტრეკი B ფართოვდება"
     ტრეკ B-ის გვერდები ჯერ ტრეკ A-ზე მცირეა. ახალი მასალა დაემატება მოდულების გეგმის მიხედვით.

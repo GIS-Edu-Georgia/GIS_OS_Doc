@@ -59,7 +59,6 @@ Every page belongs to [Track A](Fundamentals/index.md).
 | GeoServer | [Java Heap and Dump](GeoServer/Theory/Java_Heap_and_Dump_GeoServer.md) |
 | Web server | [HTTP methods in the GIS stack](Web_server/http.md) |
 | Cloud | [Cloud computing in GIS](Cloud/cloud-computing-gis.md) |
-| Tools | [curl](Other/curl.md) |
 
 !!! note "Track B is growing"
     Track B still has fewer pages than Track A. New material will be added according to the module plan.

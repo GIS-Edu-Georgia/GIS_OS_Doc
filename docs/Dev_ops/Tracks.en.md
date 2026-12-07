@@ -26,7 +26,6 @@ The existing Dev Ops material for GIS servers. Its content is unchanged:
 - [Module plan (Fedora Server, Podman, PostGIS, GeoServer)](Other/Steps.md)
 - [GeoServer: Java Heap and Dump](GeoServer/Theory/Java_Heap_and_Dump_GeoServer.md)
 - [HTTP methods in the GIS stack](Web_server/http.md)
-- [curl](Other/curl.md)
 - [Cloud computing in GIS](Cloud/cloud-computing-gis.md)
 
 ## Related material

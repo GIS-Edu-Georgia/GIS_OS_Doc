@@ -26,7 +26,6 @@ Dev Ops სექციას ორი ერთმანეთისგან 
 - [მოდულების გეგმა (Fedora Server, Podman, PostGIS, GeoServer)](Other/Steps.md)
 - [GeoServer: Java Heap და Dump](GeoServer/Theory/Java_Heap_and_Dump_GeoServer.md)
 - [HTTP მეთოდები GIS სტეკში](Web_server/http.md)
-- [curl](Other/curl.md)
 - [ღრუბლოვანი გამოთვლები GIS-ში](Cloud/cloud-computing-gis.md)
 
 ## დაკავშირებული მასალა
