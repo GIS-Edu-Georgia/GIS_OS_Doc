@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
 import 'home_page.dart';
+import 'l10n.dart';
+import 'storage.dart';
 
 const gisGreen = Color(0xFF4CAF50);
 const gisDarkBg = Color(0xFF1E1E2E);
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  S.lang = await SettingsStore().uiLang() ?? S.systemLang();
   runApp(const GisOsDocApp());
 }
 

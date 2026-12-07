@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 
+import 'l10n.dart';
+
 const _indexUrl = 'https://osdoc.qgis.ge/search/search_index.json';
 const _siteRoot = 'https://osdoc.qgis.ge/';
 
@@ -92,12 +94,15 @@ class SearchIndex {
 
   static List<({DocEntry entry, String snippet})> search(
     List<DocEntry> entries,
-    String query,
-  ) {
+    String query, {
+    required bool english,
+  }) {
     final q = query.trim().toLowerCase();
     if (q.length < 2) return const [];
     final scored = <(int, DocEntry, String)>[];
     for (final e in entries) {
+      // The index holds both languages; English pages live under /en/.
+      if (e.url.startsWith('${_siteRoot}en/') != english) continue;
       final title = e.title.toLowerCase();
       final text = e.text.toLowerCase();
       var score = 0;
@@ -146,8 +151,10 @@ class _SearchPageState extends State<SearchPage> {
       (e) => mounted ? setState(() => _entries = e) : null,
       onError: (_) => mounted
           ? setState(
-              () => _error =
-                  'ძიებისთვის ერთხელ მაინც საჭიროა ინტერნეტი. სცადეთ თავიდან.',
+              () => _error = S.t(
+                'ძიებისთვის ერთხელ მაინც საჭიროა ინტერნეტი. სცადეთ თავიდან.',
+                'Search needs internet at least once. Please try again.',
+              ),
             )
           : null,
     );
@@ -157,13 +164,13 @@ class _SearchPageState extends State<SearchPage> {
   Widget build(BuildContext context) {
     final results = _entries == null
         ? const <({DocEntry entry, String snippet})>[]
-        : SearchIndex.search(_entries!, _query);
+        : SearchIndex.search(_entries!, _query, english: S.isEn);
     return Scaffold(
       appBar: AppBar(
         title: TextField(
           autofocus: true,
-          decoration: const InputDecoration(
-            hintText: 'ძიება დოკუმენტაციაში',
+          decoration: InputDecoration(
+            hintText: S.t('ძიება დოკუმენტაციაში', 'Search the documentation'),
             border: InputBorder.none,
           ),
           textInputAction: TextInputAction.search,
@@ -184,10 +191,16 @@ class _SearchPageState extends State<SearchPage> {
             return const Center(child: CircularProgressIndicator());
           }
           if (_query.trim().length < 2) {
-            return const Center(child: Text('ჩაწერეთ მინიმუმ 2 სიმბოლო'));
+            return Center(
+              child: Text(
+                S.t('ჩაწერეთ მინიმუმ 2 სიმბოლო', 'Type at least 2 characters'),
+              ),
+            );
           }
           if (results.isEmpty) {
-            return const Center(child: Text('ვერაფერი მოიძებნა'));
+            return Center(
+              child: Text(S.t('ვერაფერი მოიძებნა', 'Nothing found')),
+            );
           }
           return ListView.separated(
             itemCount: results.length,

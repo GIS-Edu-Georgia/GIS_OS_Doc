@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
+import 'l10n.dart';
 import 'search.dart';
 import 'storage.dart';
 
@@ -32,12 +33,16 @@ class _HomePageState extends State<HomePage> {
   // Visits every page listed in the sitemap, plus the images/styles/scripts
   // each page uses. The site's service worker stores every response, which
   // makes the whole documentation readable offline.
-  static const _prefetchScript = r'''
+  static String get _prefetchScript =>
+      _prefetchTemplate.replaceAll('__EN__', S.isEn ? 'true' : 'false');
+
+  static const _prefetchTemplate = r'''
 (async () => {
   window.__cancelDl = false;
   const sm = await (await fetch('/sitemap.xml')).text();
   const urls = [...sm.matchAll(/<loc>([^<]+)/g)]
-    .map(m => m[1]).filter(u => new URL(u).origin === location.origin);
+    .map(m => m[1]).filter(u => new URL(u).origin === location.origin)
+    .filter(u => new URL(u).pathname.startsWith('/en/') === __EN__);
   let done = 0;
   DownloadProgress.postMessage(done + '/' + urls.length);
   for (const u of urls) {
@@ -118,7 +123,7 @@ class _HomePageState extends State<HomePage> {
     if (uri != null && uri.scheme == 'https' && uri.host == 'osdoc.qgis.ge') {
       return last!;
     }
-    return primaryUrl;
+    return S.isEn ? '${primaryUrl}en/' : primaryUrl;
   }
 
   Future<void> _rememberPage(String url) async {
@@ -143,15 +148,15 @@ class _HomePageState extends State<HomePage> {
     final list = await _history.all();
     if (!mounted) return;
     if (list.isEmpty) {
-      _toast('ისტორია ცარიელია');
+      _toast(S.t('ისტორია ცარიელია', 'History is empty'));
       return;
     }
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (ctx) => _BookmarksSheet(
-        heading: 'ისტორია',
-        searchHint: 'ძიება ისტორიაში',
+        heading: S.t('ისტორია', 'History'),
+        searchHint: S.t('ძიება ისტორიაში', 'Search history'),
         bookmarks: list,
         onOpen: (b) {
           Navigator.pop(ctx);
@@ -178,7 +183,7 @@ class _HomePageState extends State<HomePage> {
       if (await _isOnline()) {
         _controller.loadRequest(Uri.parse(await _startUrl()));
       } else {
-        _toast('კავშირი არ არის');
+        _toast(S.t('კავშირი არ არის', 'No connection'));
       }
       return NavigationDecision.prevent;
     }
@@ -204,7 +209,7 @@ class _HomePageState extends State<HomePage> {
     try {
       opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
     } catch (_) {}
-    if (!opened) _toast('ბმული ვერ გაიხსნა');
+    if (!opened) _toast(S.t('ბმული ვერ გაიხსნა', 'Could not open the link'));
   }
 
   Future<void> _onSslError(SslAuthError error) async {
@@ -216,18 +221,21 @@ class _HomePageState extends State<HomePage> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        title: const Text('უსაფრთხოების შეცდომა'),
-        content: const Text(
-          'ვებ-გვერდის სერტიფიკატი არასანდოა. გსურთ მაინც გაგრძელება?',
+        title: Text(S.t('უსაფრთხოების შეცდომა', 'Security error')),
+        content: Text(
+          S.t(
+            'ვებ-გვერდის სერტიფიკატი არასანდოა. გსურთ მაინც გაგრძელება?',
+            'The website certificate is not trusted. Continue anyway?',
+          ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('გაუქმება'),
+            child: Text(S.t('გაუქმება', 'Cancel')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('გაგრძელება'),
+            child: Text(S.t('გაგრძელება', 'Continue')),
           ),
         ],
       ),
@@ -266,22 +274,22 @@ class _HomePageState extends State<HomePage> {
       (title == null || title.trim().isEmpty) ? url : title,
       url,
     );
-    _toast('სანიშნე შენახულია');
+    _toast(S.t('სანიშნე შენახულია', 'Bookmark saved'));
   }
 
   Future<void> _showBookmarks() async {
     final list = await _bookmarks.all();
     if (!mounted) return;
     if (list.isEmpty) {
-      _toast('სანიშნეები არ გაქვთ');
+      _toast(S.t('სანიშნეები არ გაქვთ', 'No bookmarks yet'));
       return;
     }
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       builder: (ctx) => _BookmarksSheet(
-        heading: 'სანიშნეები',
-        searchHint: 'ძიება სანიშნეებში',
+        heading: S.t('სანიშნეები', 'Bookmarks'),
+        searchHint: S.t('ძიება სანიშნეებში', 'Search bookmarks'),
         bookmarks: list,
         onOpen: (b) async {
           Navigator.pop(ctx);
@@ -292,19 +300,43 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  Future<void> _showLanguage() async {
+    final chosen = await showDialog<String>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: const Text('ენა / Language'),
+        children: [
+          for (final (code, label) in [('ka', 'ქართული'), ('en', 'English')])
+            ListTile(
+              title: Text(label),
+              leading: Icon(
+                S.lang == code
+                    ? Icons.radio_button_checked
+                    : Icons.radio_button_off,
+              ),
+              onTap: () => Navigator.pop(ctx, code),
+            ),
+        ],
+      ),
+    );
+    if (chosen == null || chosen == S.lang) return;
+    await _settings.setUiLang(chosen);
+    setState(() => S.lang = chosen);
+  }
+
   Future<void> _showFontSize() async {
-    const labels = [
-      'პატარა (85%)',
-      'ნორმალური (100%)',
-      'დიდი (115%)',
-      'ძალიან დიდი (130%)',
+    final labels = [
+      S.t('პატარა (85%)', 'Small (85%)'),
+      S.t('ნორმალური (100%)', 'Normal (100%)'),
+      S.t('დიდი (115%)', 'Large (115%)'),
+      S.t('ძალიან დიდი (130%)', 'Extra large (130%)'),
     ];
     final current = await _settings.fontZoom();
     if (!mounted) return;
     final chosen = await showDialog<int>(
       context: context,
       builder: (ctx) => SimpleDialog(
-        title: const Text('შრიფტის ზომა'),
+        title: Text(S.t('შრიფტის ზომა', 'Font size')),
         children: [
           for (var i = 0; i < labels.length; i++)
             ListTile(
@@ -330,11 +362,16 @@ class _HomePageState extends State<HomePage> {
   Future<void> _downloadOffline() async {
     final current = await _controller.currentUrl();
     if (!await _isOnline()) {
-      _toast('კავშირი არ არის');
+      _toast(S.t('კავშირი არ არის', 'No connection'));
       return;
     }
     if (current == null || !current.startsWith(primaryUrl)) {
-      _toast('ჯერ გახსენით საიტის რომელიმე გვერდი');
+      _toast(
+        S.t(
+          'ჯერ გახსენით საიტის რომელიმე გვერდი',
+          'Open any page of the site first',
+        ),
+      );
       return;
     }
     if (!mounted) return;
@@ -346,20 +383,26 @@ class _HomePageState extends State<HomePage> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('ოფლაინისთვის გადმოწერა'),
+        title: Text(S.t('ოფლაინისთვის გადმოწერა', 'Download for offline')),
         content: Text(
           onWifi
-              ? 'მთელი დოკუმენტაცია (დაახლოებით 150 MB) შეინახება ტელეფონზე, რომ ინტერნეტის გარეშეც წაიკითხოთ. გაგრძელება?'
-              : 'ახლა მობილური ინტერნეტი გიჩართიათ. გადმოწერას დაახლოებით 150 MB დასჭირდება. ჯობია Wi-Fi-ზე გააკეთოთ. მაინც გაგრძელება?',
+              ? S.t(
+                  'მთელი დოკუმენტაცია (დაახლოებით 150 MB) შეინახება ტელეფონზე, რომ ინტერნეტის გარეშეც წაიკითხოთ. გაგრძელება?',
+                  'The whole documentation (about 150 MB) will be saved on your phone so you can read it without internet. Continue?',
+                )
+              : S.t(
+                  'ახლა მობილური ინტერნეტი გიჩართიათ. გადმოწერას დაახლოებით 150 MB დასჭირდება. ჯობია Wi-Fi-ზე გააკეთოთ. მაინც გაგრძელება?',
+                  'You are on mobile data. The download needs about 150 MB, so Wi-Fi is better. Continue anyway?',
+                ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('გაუქმება'),
+            child: Text(S.t('გაუქმება', 'Cancel')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('გადმოწერა'),
+            child: Text(S.t('გადმოწერა', 'Download')),
           ),
         ],
       ),
@@ -374,7 +417,7 @@ class _HomePageState extends State<HomePage> {
       builder: (ctx) => ValueListenableBuilder(
         valueListenable: _dl,
         builder: (_, v, _) => AlertDialog(
-          title: const Text('ოფლაინისთვის გადმოწერა'),
+          title: Text(S.t('ოფლაინისთვის გადმოწერა', 'Download for offline')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -385,10 +428,16 @@ class _HomePageState extends State<HomePage> {
               const SizedBox(height: 12),
               Text(
                 v.finished
-                    ? 'მზადაა! ყველა გვერდი ხელმისაწვდომია ოფლაინ.'
+                    ? S.t(
+                        'მზადაა! ყველა გვერდი ხელმისაწვდომია ოფლაინ.',
+                        'Done! All pages are available offline.',
+                      )
                     : v.total == 0
-                    ? 'მზადდება...'
-                    : '${v.done} / ${v.total} გვერდი',
+                    ? S.t('მზადდება...', 'Preparing...')
+                    : S.t(
+                        '${v.done} / ${v.total} გვერდი',
+                        '${v.done} / ${v.total} pages',
+                      ),
               ),
             ],
           ),
@@ -400,7 +449,9 @@ class _HomePageState extends State<HomePage> {
                 }
                 Navigator.pop(ctx);
               },
-              child: Text(v.finished ? 'დახურვა' : 'შეწყვეტა'),
+              child: Text(
+                v.finished ? S.t('დახურვა', 'Close') : S.t('შეწყვეტა', 'Stop'),
+              ),
             ),
           ],
         ),
@@ -438,12 +489,12 @@ class _HomePageState extends State<HomePage> {
           title: const Text('GIS OS DOC'),
           actions: [
             IconButton(
-              tooltip: 'ძიება',
+              tooltip: S.t('ძიება', 'Search'),
               icon: const Icon(Icons.search),
               onPressed: _openSearch,
             ),
             IconButton(
-              tooltip: 'განახლება',
+              tooltip: S.t('განახლება', 'Refresh'),
               icon: const Icon(Icons.refresh),
               onPressed: _reload,
             ),
@@ -460,19 +511,42 @@ class _HomePageState extends State<HomePage> {
                     _showHistory();
                   case 'font':
                     _showFontSize();
+                  case 'lang':
+                    _showLanguage();
                   case 'offline':
                     _downloadOffline();
                 }
               },
-              itemBuilder: (_) => const [
-                PopupMenuItem(value: 'share', child: Text('გაზიარება')),
-                PopupMenuItem(value: 'add', child: Text('სანიშნეს დამატება')),
-                PopupMenuItem(value: 'list', child: Text('სანიშნეები')),
-                PopupMenuItem(value: 'history', child: Text('ისტორია')),
-                PopupMenuItem(value: 'font', child: Text('შრიფტის ზომა')),
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: 'share',
+                  child: Text(S.t('გაზიარება', 'Share')),
+                ),
+                PopupMenuItem(
+                  value: 'add',
+                  child: Text(S.t('სანიშნეს დამატება', 'Add bookmark')),
+                ),
+                PopupMenuItem(
+                  value: 'list',
+                  child: Text(S.t('სანიშნეები', 'Bookmarks')),
+                ),
+                PopupMenuItem(
+                  value: 'history',
+                  child: Text(S.t('ისტორია', 'History')),
+                ),
+                PopupMenuItem(
+                  value: 'font',
+                  child: Text(S.t('შრიფტის ზომა', 'Font size')),
+                ),
+                PopupMenuItem(
+                  value: 'lang',
+                  child: Text(S.t('ენა / Language', 'Language / ენა')),
+                ),
                 PopupMenuItem(
                   value: 'offline',
-                  child: Text('ოფლაინისთვის გადმოწერა'),
+                  child: Text(
+                    S.t('ოფლაინისთვის გადმოწერა', 'Download for offline'),
+                  ),
                 ),
               ],
             ),

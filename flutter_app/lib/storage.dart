@@ -47,6 +47,11 @@ class SettingsStore {
 
   Future<void> setFontZoom(int zoom) => _prefs.setInt('font_zoom', zoom);
 
+  /// 'ka' or 'en'; null until the user picks one (then the phone language wins).
+  Future<String?> uiLang() => _prefs.getString('ui_lang');
+
+  Future<void> setUiLang(String lang) => _prefs.setString('ui_lang', lang);
+
   Future<String?> lastUrl() => _prefs.getString('last_url');
 
   Future<void> setLastUrl(String url) => _prefs.setString('last_url', url);
