@@ -1,17 +1,27 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
 import 'l10n.dart';
+import 'offline_download.dart';
 import 'search.dart';
 import 'storage.dart';
+import 'url_utils.dart';
 
-const primaryUrl = 'https://osdoc.qgis.ge/';
+const primaryUrl = siteRoot;
 const offlineAsset = 'assets/offline.html';
+
+/// Link schemes handed to the phone. Anything else (intent:, market:, ...)
+/// is ignored so a page can not start arbitrary apps.
+const _externalSchemes = {'http', 'https', 'mailto', 'tel', 'sms', 'geo'};
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -27,44 +37,13 @@ class _HomePageState extends State<HomePage> {
   final _history = HistoryStore();
   int _progress = 0;
   bool _loading = true;
-  final ValueNotifier<({int done, int total, bool finished})> _dl =
-      ValueNotifier((done: 0, total: 0, finished: false));
-
-  // Visits every page listed in the sitemap, plus the images/styles/scripts
-  // each page uses. The site's service worker stores every response, which
-  // makes the whole documentation readable offline.
-  static String get _prefetchScript =>
-      _prefetchTemplate.replaceAll('__EN__', S.isEn ? 'true' : 'false');
-
-  static const _prefetchTemplate = r'''
-(async () => {
-  window.__cancelDl = false;
-  const sm = await (await fetch('/sitemap.xml')).text();
-  const urls = [...sm.matchAll(/<loc>([^<]+)/g)]
-    .map(m => m[1]).filter(u => new URL(u).origin === location.origin)
-    .filter(u => new URL(u).pathname.startsWith('/en/') === __EN__);
-  let done = 0;
-  DownloadProgress.postMessage(done + '/' + urls.length);
-  for (const u of urls) {
-    if (window.__cancelDl) return;
-    try {
-      const html = await (await fetch(u)).text();
-      const doc = new DOMParser().parseFromString(html, 'text/html');
-      const res = new Set();
-      doc.querySelectorAll('img[src],script[src],link[href]').forEach(e => {
-        const v = e.getAttribute('src') || e.getAttribute('href');
-        try {
-          const a = new URL(v, u);
-          if (a.origin === location.origin) res.add(a.href);
-        } catch (_) {}
-      });
-      await Promise.all([...res].map(x => fetch(x).catch(() => {})));
-    } catch (_) {}
-    done++;
-    DownloadProgress.postMessage(done + '/' + urls.length);
-  }
-})();
-''';
+  final ValueNotifier<DlState> _dl = ValueNotifier(const DlState());
+  int _dlId = 0;
+  bool _dlEnglish = false;
+  Timer? _dlWatchdog;
+  String _errorMode = 'net';
+  bool _sslDialogOpen = false;
+  Set<String>? _sitemap;
 
   @override
   void initState() {
@@ -73,36 +52,40 @@ class _HomePageState extends State<HomePage> {
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..addJavaScriptChannel(
         'DownloadProgress',
-        onMessageReceived: (m) {
-          final parts = m.message.split('/');
-          if (parts.length != 2) return;
-          final done = int.tryParse(parts[0]) ?? 0;
-          final total = int.tryParse(parts[1]) ?? 0;
-          _dl.value = (
-            done: done,
-            total: total,
-            finished: total > 0 && done >= total,
-          );
-        },
+        onMessageReceived: (m) => _onDownloadMessage(m.message),
       )
       ..setNavigationDelegate(
         NavigationDelegate(
-          onProgress: (p) => setState(() => _progress = p),
-          onPageStarted: (_) => setState(() => _loading = true),
+          onProgress: (p) {
+            if (mounted) setState(() => _progress = p);
+          },
+          onPageStarted: (_) {
+            if (mounted) setState(() => _loading = true);
+          },
           onPageFinished: (url) {
-            setState(() => _loading = false);
+            if (mounted) setState(() => _loading = false);
+            if (url.startsWith('file:')) {
+              // Our own error page: pick the matching message.
+              _controller
+                  .runJavaScript("setMode('$_errorMode')")
+                  .catchError((_) {});
+              return;
+            }
             _rememberPage(url);
           },
           onNavigationRequest: _onNavigation,
-          onWebResourceError: (error) async {
-            if ((error.isForMainFrame ?? false) && !await _isOnline()) {
-              _loadOffline();
-            }
-          },
+          onWebResourceError: _onPageError,
           onSslAuthError: _onSslError,
         ),
       );
     _start();
+  }
+
+  @override
+  void dispose() {
+    _dlWatchdog?.cancel();
+    _dl.dispose();
+    super.dispose();
   }
 
   Future<void> _start() async {
@@ -167,7 +150,34 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Future<void> _loadOffline() => _controller.loadFlutterAsset(offlineAsset);
+  /// Shows the local error page; [mode] is 'net' or 'ssl'.
+  Future<void> _showErrorPage(String mode) {
+    _errorMode = mode;
+    return _controller.loadFlutterAsset(offlineAsset);
+  }
+
+  Future<void> _onPageError(WebResourceError error) async {
+    if (!(error.isForMainFrame ?? false)) return;
+    if ((error.url ?? '').startsWith('file:')) return;
+    // A load replaced by a newer one is not a failure.
+    if (error.description.contains('ERR_ABORTED')) return;
+    final type = error.errorType;
+    if (type == WebResourceErrorType.failedSslHandshake) {
+      await _showErrorPage('ssl');
+      return;
+    }
+    const connectionProblems = {
+      WebResourceErrorType.hostLookup,
+      WebResourceErrorType.connect,
+      WebResourceErrorType.timeout,
+      WebResourceErrorType.io,
+      WebResourceErrorType.redirectLoop,
+      WebResourceErrorType.tooManyRequests,
+    };
+    if (connectionProblems.contains(type) || !await _isOnline()) {
+      await _showErrorPage('net');
+    }
+  }
 
   Future<bool> _isOnline() async {
     final result = await Connectivity().checkConnectivity();
@@ -200,7 +210,7 @@ class _HomePageState extends State<HomePage> {
 
     // Everything else (other websites such as social networks, mailto:, tel:)
     // opens in the browser or the matching app, never inside our WebView.
-    _openExternally(uri);
+    if (_externalSchemes.contains(uri.scheme)) _openExternally(uri);
     return NavigationDecision.prevent;
   }
 
@@ -212,38 +222,33 @@ class _HomePageState extends State<HomePage> {
     if (!opened) _toast(S.t('ბმული ვერ გაიხსნა', 'Could not open the link'));
   }
 
+  /// An untrusted certificate always stops the load. There is no way to
+  /// continue: the user is only told what happened.
   Future<void> _onSslError(SslAuthError error) async {
-    if (!mounted) {
-      await error.cancel();
-      return;
-    }
-    final proceed = await showDialog<bool>(
-      context: context,
-      barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        title: Text(S.t('უსაფრთხოების შეცდომა', 'Security error')),
-        content: Text(
-          S.t(
-            'ვებ-გვერდის სერტიფიკატი არასანდოა. გსურთ მაინც გაგრძელება?',
-            'The website certificate is not trusted. Continue anyway?',
+    await error.cancel();
+    if (!mounted || _sslDialogOpen) return;
+    _sslDialogOpen = true;
+    try {
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: Text(S.t('უსაფრთხოების შეცდომა', 'Security error')),
+          content: Text(
+            S.t(
+              'ვებ-გვერდის უსაფრთხოების სერტიფიკატი არასანდოა, ამიტომ გვერდი არ გაიხსნა და თქვენი მონაცემები დაცულია. შეამოწმეთ ტელეფონის თარიღი და დრო ან სცადეთ სხვა ქსელი.',
+              'The website\'s security certificate is not trusted, so the page was not opened and your data stays protected. Check your phone\'s date and time or try another network.',
+            ),
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('OK'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(S.t('გაუქმება', 'Cancel')),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(S.t('გაგრძელება', 'Continue')),
-          ),
-        ],
-      ),
-    );
-    if (proceed == true) {
-      await error.proceed();
-    } else {
-      await error.cancel();
+      );
+    } finally {
+      _sslDialogOpen = false;
     }
   }
 
@@ -295,7 +300,7 @@ class _HomePageState extends State<HomePage> {
           Navigator.pop(ctx);
           _controller.loadRequest(Uri.parse(b.url));
         },
-        onDelete: (b) => _bookmarks.remove(b.title),
+        onDelete: (b) => _bookmarks.remove(b.url),
       ),
     );
   }
@@ -322,6 +327,40 @@ class _HomePageState extends State<HomePage> {
     if (chosen == null || chosen == S.lang) return;
     await _settings.setUiLang(chosen);
     setState(() => S.lang = chosen);
+    await _syncWebViewLanguage();
+  }
+
+  Future<Set<String>?> _siteUrls() async {
+    if (_sitemap != null) return _sitemap;
+    try {
+      final res = await http
+          .get(Uri.parse('${siteRoot}sitemap.xml'))
+          .timeout(const Duration(seconds: 10));
+      if (res.statusCode == 200) {
+        final urls = parseSitemap(utf8.decode(res.bodyBytes));
+        if (urls.isNotEmpty) return _sitemap = urls;
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  /// Moves the WebView to the chosen language: the same page when the site
+  /// has it, otherwise the home page of that language.
+  Future<void> _syncWebViewLanguage() async {
+    final current = await _controller.currentUrl();
+    var target = languageHome(S.lang);
+    if (current != null && isSiteUrl(current)) {
+      if (urlLang(current) == S.lang) return;
+      final equivalent = equivalentUrl(current, S.lang);
+      final known = await _siteUrls();
+      if (equivalent != null &&
+          known != null &&
+          known.contains(canonicalUrl(equivalent))) {
+        target = equivalent;
+      }
+    }
+    if (!mounted) return;
+    await _controller.loadRequest(Uri.parse(target));
   }
 
   Future<void> _showFontSize() async {
@@ -359,13 +398,117 @@ class _HomePageState extends State<HomePage> {
     await _settings.setFontZoom(chosen);
   }
 
+  void _onDownloadMessage(String raw) {
+    try {
+      final m = jsonDecode(raw);
+      if (m is! Map || m['id'] != _dlId) return; // a stopped or replaced job
+    } catch (_) {
+      return;
+    }
+    _dl.value = _dl.value.apply(raw);
+    _armWatchdog();
+  }
+
+  /// If the script goes silent (page reloaded, connection lost) the job must
+  /// not stay "downloading" forever.
+  void _armWatchdog() {
+    _dlWatchdog?.cancel();
+    if (!_dl.value.active) return;
+    _dlWatchdog = Timer(const Duration(seconds: 120), () {
+      if (!_dl.value.active) return;
+      _controller.runJavaScript('window.__dlId = -1;').catchError((_) {});
+      _dl.value = _dl.value.stalled();
+    });
+  }
+
+  Future<void> _startDownload() async {
+    _dlId++;
+    _dl.value = DlState.preparing;
+    _armWatchdog();
+    try {
+      await _controller.runJavaScript(
+        offlineScript(id: _dlId, english: _dlEnglish),
+      );
+    } catch (_) {
+      _dlWatchdog?.cancel();
+      _dl.value = _dl.value.scriptFailed();
+    }
+  }
+
+  void _stopDownload() {
+    _dlWatchdog?.cancel();
+    _controller.runJavaScript('window.__dlId = -1;').catchError((_) {});
+    if (_dl.value.active) {
+      _dl.value = _dl.value.copyWith(phase: DlPhase.cancelled);
+    }
+  }
+
+  String _downloadMessage(DlState v) {
+    final lang = S.t(
+      _dlEnglish ? 'ინგლისური' : 'ქართული',
+      _dlEnglish ? 'English' : 'Georgian',
+    );
+    switch (v.phase) {
+      case DlPhase.idle:
+      case DlPhase.preparing:
+        return S.t('მზადდება...', 'Preparing...');
+      case DlPhase.downloading:
+        final problems = v.failedPages + v.failedFiles;
+        return S.t(
+              '${v.done} / ${v.total} გვერდი · ${v.megabytes.toStringAsFixed(0)} MB',
+              '${v.done} / ${v.total} pages · ${v.megabytes.toStringAsFixed(0)} MB',
+            ) +
+            (problems == 0
+                ? ''
+                : '\n${S.t('ვერ ჩაიტვირთა: ${v.failedPages} გვერდი, ${v.failedFiles} ფაილი', 'Failed so far: ${v.failedPages} pages, ${v.failedFiles} files')}');
+      case DlPhase.completed:
+        return S.t(
+          'მზადაა! $lang ვერსიის ${v.savedPages} გვერდი შენახულია ოფლაინ სამუშაოდ (${v.megabytes.toStringAsFixed(0)} MB).',
+          'Done! ${v.savedPages} pages ($lang) are saved for offline reading (${v.megabytes.toStringAsFixed(0)} MB).',
+        );
+      case DlPhase.partial:
+        return S.t(
+          'ნაწილობრივ დასრულდა: ${v.savedPages} გვერდი ${v.total}-დან შენახულია. ვერ ჩაიტვირთა: ${v.failedPages} გვერდი, ${v.failedFiles} ფაილი. ზოგი გვერდი ოფლაინ შეიძლება არ გაიხსნას. სცადეთ ხელახლა.',
+          'Partly done: ${v.savedPages} of ${v.total} pages saved. Failed: ${v.failedPages} pages, ${v.failedFiles} files. Some pages may not open offline. Please try again.',
+        );
+      case DlPhase.cancelled:
+        return S.t(
+          'შეწყდა. უკვე გადმოწერილი გვერდები ოფლაინ ხელმისაწვდომი რჩება.',
+          'Stopped. Pages that were already downloaded stay available offline.',
+        );
+      case DlPhase.failed:
+        return switch (v.error) {
+          DlError.sitemap => S.t(
+            'გვერდების სიის ჩატვირთვა ვერ მოხერხდა. შეამოწმეთ ინტერნეტი და სცადეთ ხელახლა.',
+            'The list of pages could not be loaded. Check your internet and try again.',
+          ),
+          DlError.empty => S.t(
+            'საიტმა გადმოსაწერი გვერდები არ დააბრუნა.',
+            'The site returned no pages to download.',
+          ),
+          DlError.stalled => S.t(
+            'გადმოწერა გაჩერდა. შეამოწმეთ ინტერნეტი და სცადეთ ხელახლა.',
+            'The download stopped responding. Check your internet and try again.',
+          ),
+          DlError.script => S.t(
+            'გადმოწერის დაწყება ვერ მოხერხდა. სცადეთ ხელახლა.',
+            'The download could not be started. Please try again.',
+          ),
+          null => S.t(
+            'ვერც ერთი გვერდი ვერ ჩაიტვირთა. შეამოწმეთ ინტერნეტი და სცადეთ ხელახლა.',
+            'No page could be downloaded. Check your internet and try again.',
+          ),
+        };
+    }
+  }
+
   Future<void> _downloadOffline() async {
     final current = await _controller.currentUrl();
     if (!await _isOnline()) {
       _toast(S.t('კავშირი არ არის', 'No connection'));
       return;
     }
-    if (current == null || !current.startsWith(primaryUrl)) {
+    if (current == null || !isSiteUrl(current)) {
       _toast(
         S.t(
           'ჯერ გახსენით საიტის რომელიმე გვერდი',
@@ -374,12 +517,18 @@ class _HomePageState extends State<HomePage> {
       );
       return;
     }
+    // The language of the page being read decides which pages are saved.
+    _dlEnglish = urlLang(current) == 'en';
     if (!mounted) return;
     final net = await Connectivity().checkConnectivity();
     final onWifi =
         net.contains(ConnectivityResult.wifi) ||
         net.contains(ConnectivityResult.ethernet);
     if (!mounted) return;
+    final lang = S.t(
+      _dlEnglish ? 'ინგლისური' : 'ქართული',
+      _dlEnglish ? 'English' : 'Georgian',
+    );
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -387,12 +536,12 @@ class _HomePageState extends State<HomePage> {
         content: Text(
           onWifi
               ? S.t(
-                  'მთელი დოკუმენტაცია (დაახლოებით 150 MB) შეინახება ტელეფონზე, რომ ინტერნეტის გარეშეც წაიკითხოთ. გაგრძელება?',
-                  'The whole documentation (about 150 MB) will be saved on your phone so you can read it without internet. Continue?',
+                  'დოკუმენტაცია ($lang ვერსია) შეინახება ტელეფონზე, რომ ინტერნეტის გარეშეც წაიკითხოთ. ზომა დაახლოებით 150 MB-მდეა (სავარაუდოა, რეალური ზომა გადმოწერისას გამოჩნდება). გაგრძელება?',
+                  'The documentation ($lang version) will be saved on your phone so you can read it without internet. Size is roughly up to 150 MB (an estimate; the real amount is shown while downloading). Continue?',
                 )
               : S.t(
-                  'ახლა მობილური ინტერნეტი გიჩართიათ. გადმოწერას დაახლოებით 150 MB დასჭირდება. ჯობია Wi-Fi-ზე გააკეთოთ. მაინც გაგრძელება?',
-                  'You are on mobile data. The download needs about 150 MB, so Wi-Fi is better. Continue anyway?',
+                  'ახლა მობილური ინტერნეტი გიჩართიათ. გადმოწერას დაახლოებით 150 MB-მდე დასჭირდება (სავარაუდო ზომა), ჯობია Wi-Fi-ზე გააკეთოთ. მაინც გაგრძელება?',
+                  'You are on mobile data. The download needs roughly up to 150 MB (an estimate), so Wi-Fi is better. Continue anyway?',
                 ),
         ),
         actions: [
@@ -408,13 +557,11 @@ class _HomePageState extends State<HomePage> {
       ),
     );
     if (ok != true || !mounted) return;
-    _dl.value = (done: 0, total: 0, finished: false);
-    await _controller.runJavaScript(_prefetchScript);
-    if (!mounted) return;
+    unawaited(_startDownload());
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => ValueListenableBuilder(
+      builder: (ctx) => ValueListenableBuilder<DlState>(
         valueListenable: _dl,
         builder: (_, v, _) => AlertDialog(
           title: Text(S.t('ოფლაინისთვის გადმოწერა', 'Download for offline')),
@@ -422,37 +569,35 @@ class _HomePageState extends State<HomePage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              LinearProgressIndicator(
-                value: v.total == 0 ? null : v.done / v.total,
-              ),
-              const SizedBox(height: 12),
-              Text(
-                v.finished
-                    ? S.t(
-                        'მზადაა! ყველა გვერდი ხელმისაწვდომია ოფლაინ.',
-                        'Done! All pages are available offline.',
-                      )
-                    : v.total == 0
-                    ? S.t('მზადდება...', 'Preparing...')
-                    : S.t(
-                        '${v.done} / ${v.total} გვერდი',
-                        '${v.done} / ${v.total} pages',
-                      ),
-              ),
+              if (v.active) ...[
+                LinearProgressIndicator(
+                  value: v.total == 0 ? null : v.done / v.total,
+                ),
+                const SizedBox(height: 12),
+              ],
+              Text(_downloadMessage(v)),
             ],
           ),
           actions: [
-            TextButton(
-              onPressed: () {
-                if (!v.finished) {
-                  _controller.runJavaScript('window.__cancelDl = true;');
-                }
-                Navigator.pop(ctx);
-              },
-              child: Text(
-                v.finished ? S.t('დახურვა', 'Close') : S.t('შეწყვეტა', 'Stop'),
+            if (v.active)
+              TextButton(
+                onPressed: () {
+                  _stopDownload();
+                  Navigator.pop(ctx);
+                },
+                child: Text(S.t('შეწყვეტა', 'Stop')),
+              )
+            else ...[
+              if (v.phase != DlPhase.completed)
+                TextButton(
+                  onPressed: _startDownload,
+                  child: Text(S.t('ხელახლა ცდა', 'Try again')),
+                ),
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(S.t('დახურვა', 'Close')),
               ),
-            ),
+            ],
           ],
         ),
       ),

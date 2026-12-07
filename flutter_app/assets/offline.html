@@ -68,6 +68,9 @@
             touch-action: manipulation;
         }
         button:active { opacity: 0.85; }
+        .ssl { display: none; }
+        body[data-mode="ssl"] .net { display: none; }
+        body[data-mode="ssl"] .ssl { display: block; }
     </style>
 </head>
 <body>
@@ -83,13 +86,19 @@
                 <path d="M12 20h.01"/>
             </svg>
         </div>
-        <h1>კავშირი არ არის<br>No connection</h1>
-        <p>შეამოწმეთ Wi-Fi ან მობილური ინტერნეტი და სცადეთ თავიდან.<br>Check your Wi-Fi or mobile data and try again.</p>
+        <h1 class="net">კავშირი არ არის<br>No connection</h1>
+        <h1 class="ssl">დაცული კავშირი ვერ დამყარდა<br>Secure connection failed</h1>
+        <p class="net">შეამოწმეთ Wi-Fi ან მობილური ინტერნეტი და სცადეთ თავიდან.<br>Check your Wi-Fi or mobile data and try again.</p>
+        <p class="ssl">საიტის უსაფრთხოების სერტიფიკატი არასანდოა, ამიტომ გვერდი არ გაიხსნა. შეამოწმეთ ტელეფონის თარიღი და დრო ან სცადეთ სხვა ქსელი.<br>The site's security certificate is not trusted, so the page was not opened. Check your phone's date and time or try another network.</p>
         <button onclick="retry()">ხელახლა ცდა / Retry</button>
     </div>
     <script>
         // რეალური ჩატვირთვისთვის native app-ს ვაცნობებთ სპეციალური სქემით.
         // ამ URL-ს MainActivity-ი ჩაიჭერს shouldOverrideUrlLoading-ში.
+        // Called by the app to pick the message: 'net' (default) or 'ssl'.
+        function setMode(mode) {
+            document.body.setAttribute('data-mode', mode);
+        }
         function retry() {
             window.location.href = 'app://retry';
         }
