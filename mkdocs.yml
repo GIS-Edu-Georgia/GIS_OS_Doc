@@ -496,6 +496,72 @@ nav:
           - რელიეფის ანალიზი: GIS_Basic/Lab/QGIS_Terrain_analysis.md
           - რუკის კომპოზიცია: GIS_Basic/Lab/QGIS_Map_composition.md
 
+    - GIS SKA:
+      - მზადება სერტიფიცირებისთვის:
+        - შეხვედრა 1: GIS_SKA/Certification/Meeting_1.md
+        - შეხვედრა 2: GIS_SKA/Certification/Meeting_2.md
+        - შეხვედრა 3: GIS_SKA/Certification/Meeting_3.md
+        - შეხვედრა 4: GIS_SKA/Certification/Meeting_4.md
+        - შეხვედრა 5: GIS_SKA/Certification/Meeting_5.md
+        - შეხვედრა 6: GIS_SKA/Certification/Meeting_6.md
+        - სერტიფიცირება: GIS_SKA/Certification/Certification.md
+      - შესახებ:
+        - ლექტორი: GIS_SKA/Instructor.md
+        - სილაბუსი: GIS_SKA/Syllabus.md
+        - განრიგი: GIS_SKA/Schedule.md
+        - რესურსები: GIS_SKA/Textbooks.md
+        - ვიდეოები: GIS_SKA/Videos.md
+        - მადლობის გაცხადება: GIS_SKA/Acknowledgments.md
+        - ინფორმაცია: GIS_SKA/Info.md
+        - სხვა მასალა: GIS_SKA/Another_staff.md
+        - პრეზენტაციები: GIS_SKA/Presentations.md
+        - საავტორო უფლებები: GIS_SKA/Copyright_Disclaimer.md
+        - გამოცდა: GIS_SKA/Exam.md
+        - დახმარება: GIS_SKA/Help.md
+      - პროგრამული უზრუნველყოფა:
+        - QGIS: GIS_SKA/Software/QGIS.md
+        - Google Earth: GIS_SKA/Software/GoogleEarth.md
+        - Geoserver: GIS_SKA/Software/Geoserver.md
+      - თეორია:
+        - კომპიუტერის მონაცემები: GIS_SKA/Theory/Computer_Requirements.md
+        - გეოიდი & ელიფსოიდი: GIS_SKA/Theory/Theory.md
+        - GPS: GIS_SKA/Theory/GPS_SJ.md
+        - გეორეფერენცირება: GIS_SKA/Theory/Georeferencing.md
+        - ვექტორული შრის შენახვა: GIS_SKA/Theory/Save_vector_layer.md
+        - პროექტის ფაილი: GIS_SKA/Theory/Project_file.md
+        - შეიპ-ფაილი: GIS_SKA/Theory/Shapefile.md
+        - ბილიკები: GIS_SKA/Theory/Path.md
+        - დროებითი შრე: GIS_SKA/Theory/Scratch_layer.md
+        - სტილები: GIS_SKA/Theory/QML_SLD.md
+        - CAD: GIS_SKA/Theory/CAD.md
+        - რასტრები: GIS_SKA/Theory/Raster.md
+        - რელიეფი: GIS_SKA/Theory/Terrain.md
+        - XML: GIS_SKA/Theory/XML.md
+        - GeoNetwork: GIS_SKA/Theory/GeoNetwork.md
+        - GeoNode: GIS_SKA/Theory/GeoNode.md
+        - GeoJSON: GIS_SKA/Theory/Geojson_formats.md
+        - WEB Services: GIS_SKA/Theory/WEB_Services.md
+        - Win ENV: GIS_SKA/Theory/Win_ENV.md
+        - რუკის კომპოზიცია: GIS_SKA/Theory/Map_composition_theory.md
+        - გეომონაცემთა ბაზები:
+          - Apache parquet: GIS_SKA/Theory/Geodatabase/Apache_parquet.md
+          - Geodatabase: GIS_SKA/Theory/Geodatabase.md
+          - GeodatabaseVS: GIS_SKA/Theory/Geodatabase/GeodatabaseVS.md
+      - Google:
+        - ადგილის სიმაღლე: GIS_SKA/Theory/Google/Placemark_altitudes.md
+        - გუგლის ფორმატები: GIS_SKA/Theory/Google/Google_formats.md
+      - დავალებები:
+        - გეორეფერენცირება: GIS_SKA/Lab/Georeference.md
+        - დიგიტალიზაცია: GIS_SKA/Lab/Digitization.md
+        - გლობალური პოზიციონირება: GIS_SKA/Lab/GPS.md
+        - გეომონაცემთა ბაზები: GIS_SKA/Lab/Geodatabase.md
+        - დიგიტალიზაცია 1: GIS_SKA/Lab/Digitization1.md
+        - მონიშვნები: GIS_SKA/Lab/Selection.md
+        - OGC WEB: GIS_SKA/Lab/OGC_WEB.md
+        - WEB GIS: GIS_SKA/Lab/WEB_GIS.md
+        - ტოპოლოგია: GIS_SKA/Lab/Topology.md
+        - რელიეფის ანალიზი: GIS_SKA/Lab/Terrain_analysis.md
+        - რუკის კომპოზიცია: GIS_SKA/Lab/Map_composition.md
     - პერს.მონ. დაცვა:
       - პერსონალური მონაცემების დაცვა: Personal_Data_Protection/PDP_GIS.md
       - GDPR: Personal_Data_Protection/GDPR.md
