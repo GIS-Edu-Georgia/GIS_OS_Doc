@@ -3,7 +3,7 @@ site_url: https://osdoc.qgis.ge/
 
 # Repository
 repo_name: GIS_OS_Doc
-repo_url: https://github.com/ezdanapak/GIS_OS_Doc
+repo_url: https://github.com/GIS-Edu-Georgia/GIS_OS_Doc
 copyright: "Copyright © 2026 Giorgi Kapanadze"
 
 # Build behavior
@@ -17,8 +17,6 @@ theme:
   language: ka
   features:
     - navigation.footer
-    - navigation.instant
-    - navigation.instant.progress
     - navigation.tracking
     - navigation.path
     - navigation.indexes
@@ -64,11 +62,304 @@ theme:
       quote: octicons/quote-16
 
 # Plugins
+# Local hooks: keeps .ipynb files as pages when the i18n plugin rebuilds the file list
+hooks:
+  - hooks/notebook_pages.py
+
 plugins:
   - search
+  - i18n:
+      # ორენოვნება: ქართული (ძირითადი) + ინგლისური (/en/)
+      # ინგლისური გვერდი = იგივე ფაილი სუფიქსით: page.en.md
+      # თუ .en.md არ არსებობს, /en/-ზე ქართული ვერსია ჩანს (fallback)
+      docs_structure: suffix
+      fallback_to_default: true
+      reconfigure_material: true
+      reconfigure_search: true
+      languages:
+        - locale: ka
+          default: true
+          name: ქართული
+          build: true
+        - locale: en
+          name: English
+          build: true
+          # English footer link names (extra is merged key by key, so the whole social list is repeated)
+          extra:
+            social:
+              - icon: fontawesome/solid/globe
+                link: https://qgis.ge/
+                name: QGIS.ge — website
+              - icon: fontawesome/brands/facebook
+                link: https://www.facebook.com/GISGEORGIA
+                name: GIS GEORGIA — Facebook
+              - icon: fontawesome/brands/youtube
+                link: https://www.youtube.com/@GISGEORGIA
+                name: GIS GEORGIA — YouTube
+              - icon: fontawesome/brands/linkedin
+                link: https://www.linkedin.com/company/gisgeorgia/
+                name: GIS GEORGIA — LinkedIn
+              - icon: fontawesome/brands/github
+                link: https://github.com/GIS-GEORGIA
+                name: GIS GEORGIA — GitHub
+          nav_translations:
+            "მთავარი": "Home"
+            "შესახებ": "About"
+            "ქვიზები": "Quizzes"
+            "დოკუმენტაცია": "Documentation"
+            "GIS საბაზისო": "GIS Basics"
+            "დახმარება": "Help"
+            "საავტორო უფლებები": "Copyright"
+            "გაფრთხილება": "Disclaimer"
+            "კომპიუტერის მონაცემები": "Computer requirements"
+            "პროგრამული უზრუნველყოფა": "Software"
+            "პროგრამები დამატებით": "Additional software"
+            "თეორია": "Theory"
+            "გეოიდი & ელიფსოიდი": "Geoid & Ellipsoid"
+            "დატუმი": "Datum"
+            "გეორეფერენცირება": "Georeferencing"
+            "დიგიტალიზაცია": "Digitizing"
+            "გეომონაცემთა ბაზები": "Geodatabases"
+            "რუკის კომპოზიცია": "Map layout"
+            "ბილიკები": "Paths"
+            "პროექტის ფაილი": "Project file"
+            "სტილები": "Styles"
+            "ვექტორული შრის შენახვა": "Saving vector layers"
+            "დროებითი შრე": "Temporary layer"
+            "გაანგარიშება": "Calculations"
+            "იზოლირებული პროცესები": "Isolated processes"
+            "რასტრი": "Raster"
+            "რელიეფი": "Terrain"
+            "Raster მონაცემები": "Raster data"
+            "ვექტორი": "Vector"
+            "შეიპ-ფაილი": "Shapefile"
+            "ველის ტიპები": "Field types"
+            "დავალებები": "Assignments"
+            "გლობალური პოზიციონირება": "Global positioning"
+            "დიგიტალიზაცია 1": "Digitizing 1"
+            "მონიშვნები": "Selections"
+            "ტოპოლოგია": "Topology"
+            "რელიეფის ანალიზი": "Terrain analysis"
+            "პერს.მონ. დაცვა": "Data protection"
+            "პერსონალური მონაცემების დაცვა": "Personal data protection"
+            "არაფორმალური განათლება": "Non-formal education"
+            "სწავლების შესახებ": "About teaching"
+            "სწავლების მეთოდები": "Teaching methods"
+            "სწავლების სტილი": "Teaching style"
+            "სწავლის პროცესის დაგეგმვა": "Planning the learning process"
+            "სწავლის პროცესის შეფასება": "Assessing the learning process"
+            "შესავალი": "Introduction"
+            "GIS შესავალი": "Introduction to GIS"
+            "კოორდინატები": "Coordinates"
+            "ანიმაცია": "Animation"
+            "კოორდინატებიანი ფოტო": "Geotagged photo"
+            "ისტორიული სურათები": "Historical imagery"
+            "ამბავი რუკები": "Story maps"
+            "სახელწმიფო სერვისები": "Government services"
+            "ვირტუალური რეალობა": "Virtual reality"
+            "ტესტები": "Tests"
+            "პროგრამირება": "Programming"
+            "Python პირველი შეხვედრა": "First steps with Python"
+            "რეზერვირებული სიტყვები": "Reserved keywords"
+            "პრაქტიკა": "Practice"
+            "პრაქტიკული სავარჯიშოები": "Practical exercises"
+            "პრაქტიკული სავარჯიშოს გაფრთხილება": "Practice notes"
+            "საბაზისო": "Basics"
+            "მონ.ტიპები": "Data types"
+            "ოპერატორები და პირობები": "Operators and conditions"
+            "ციკლი და ოპერატორი": "Loops and operators"
+            "რიცხვები": "Numbers"
+            "ფუნქციები": "Functions"
+            "ჩაშენებული ფუნქციები": "Built-in functions"
+            "ტექსტი": "Text"
+            "სიები": "Lists"
+            "ფორმატირება": "Formatting"
+            "ფაილები": "Files"
+            "მონ.სტრუქტურები": "Data structures"
+            "შეცდომები": "Errors"
+            "კონტეინერები": "Containers"
+            "ლოგიკური ოპერაციები": "Logical operations"
+            "ციკლები": "Loops"
+            "მათემატიკური ფუნქციები": "Math functions"
+            "სტრიქონები": "Strings"
+            "სიები და წყვილები": "Lists and tuples"
+            "სიმრავლე და ლექსიკონები": "Sets and dictionaries"
+            "შეცდომა": "Exceptions"
+            "იტერატორი და კონტეინერი": "Iterators and containers"
+            "მოდულები": "Modules"
+            "მოდული": "Module"
+            "ვერსიონირება": "Versioning"
+            "გამოცდა": "Exam"
+            "შუალედური": "Midterm"
+            "ფინალური": "Final"
+            "რესურსები": "Resources"
+            "განმარტებები": "Explanations"
+            "იერარქია": "Hierarchy"
+            "OGR ბიბლიოთეკა": "OGR library"
+            "დახრილი ხაზი": "Backslash"
+            "შეიპფაილი": "Shapefile"
+            "მეთოდები": "Methods"
+            "სივრცითი მონიშვნა": "Spatial selection"
+            "ველის ინდექსი": "Field index"
+            "სწავლების საფეხურები": "Learning path"
+            "PyQGIS კლასები": "PyQGIS classes"
+            "PyQGIS ხელსაწყოების ბიბლიოთეკა": "PyQGIS toolbox"
+            "შეცდომები და მათი მოგვარება": "Errors and fixes"
+            "ნაგვის შემკრები": "Garbage collector"
+            "WKB-WKT ტიპები": "WKB/WKT types"
+            "თემები": "Topics"
+            "შრის შექმნა": "Creating layers"
+            "გეომეტრიის ცვლილება": "Geometry conversions"
+            "ატრიბუტული მონიშვნები": "Attribute selection"
+            "სივრცითი მონიშვნები": "Spatial selection"
+            "ტემპერატურების კონვერტაცია": "Temperature conversion"
+            "კოორდინატების კონვერტაცია": "Coordinate conversion"
+            "კოორდინატებიანი ფოტოები": "Geotagged photos"
+            "წაშლა": "Deleting"
+            "გაანგარიშებები ცხრილში": "Attribute calculations"
+            "ვექტორის გეოდამუშავება": "Vector geoprocessing"
+            "შრის ხელსაწყოები": "Layer tools"
+            "რასტრის სტატისტიკა": "Raster statistics"
+            "პრაქტიკული დავალებები": "Practical assignments"
+            "მიმოხილვა": "Overview"
+            "დავალება 1": "Assignment 1"
+            "დავალება 2": "Assignment 2"
+            "დავალება 3": "Assignment 3"
+            "დავალება 4": "Assignment 4"
+            "დავალება 5": "Assignment 5"
+            "მოსახლეობის რაოდენობა": "Population density"
+            "სივრცითი ალგორითმები": "Spatial algorithms"
+            "LOD და Frustum culling": "LOD and frustum culling"
+            "ტაილების პირამიდა (XYZ)": "Tile pyramid (XYZ)"
+            "სივრცითი ინდექსები": "Spatial indexes"
+            "ბადეები (Z-order, Hilbert, H3)": "Grids (Z-order, Hilbert, H3)"
+            "გლობალური ბადეები (S2 და H3)": "Global grids (S2 and H3)"
+            "TIN და Delaunay": "TIN and Delaunay"
+            "Voronoi და Thiessen": "Voronoi and Thiessen"
+            "ინტერპოლაცია (IDW, Kriging)": "Interpolation (IDW, Kriging)"
+            "კონტურები (Marching squares)": "Contours (marching squares)"
+            "ხილვადობა (Viewshed)": "Viewshed"
+            "კლასტერიზაცია (DBSCAN, k-means)": "Clustering (DBSCAN, k-means)"
+            "გეომეტრიული ალგორითმები": "Geometry algorithms"
+            "პოლიგონების გადაკვეთა (overlay)": "Polygon overlay"
+            "გრაფები (Dijkstra, A*)": "Graphs (Dijkstra, A*)"
+            "პრაქტიკა (პროექტები)": "Practice (projects)"
+            "სივრცული პითონი": "Spatial Python"
+            "პითონი გეოგრაფებისთვის": "Python for geographers"
+            "ცვლადები": "Variables"
+            "ვირტუალური გარემო": "Virtual environments"
+            "პითონის კლასები": "Python classes"
+            "Linux გეოგრაფებისთვის": "Linux for geographers"
+            "სასერტიფიკატო ამოცანები": "Certification tasks"
+            "00 — მომზადება": "00 — Setup"
+            "01 — ბრძანების ველი": "01 — Command line"
+            "02 — ფაილები": "02 — Files"
+            "ფაილების ძებნა — find": "Finding files — find"
+            "03 — ტექსტი": "03 — Text"
+            "04 — მომხმარებლები": "04 — Users"
+            "05 — პაკეტები": "05 — Packages"
+            "06 — სისტემა": "06 — System"
+            "07 — დისკები": "07 — Disks"
+            "08 — ქსელი": "08 — Networking"
+            "09 — სკრიპტირება": "09 — Scripting"
+            "10 — უსაფრთხოება": "10 — Security"
+            "11 — კონტეინერები": "11 — Containers"
+            "12 — GIS ბოლო მილი": "12 — GIS last mile"
+            "ლაბორატორიები": "Labs"
+            "ლაბი 02 — ფაილები": "Lab 02 — Files"
+            "მთავარი გვერდი": "Home page"
+            "ღრუბლოვანი გამოთვლები GIS-ში": "Cloud computing in GIS"
+            "სხვა": "Other"
+            "სასწავლო ტრეკები": "Learning tracks"
+            "ტრეკი A: DevOps საფუძვლები (Ubuntu / Docker)": "Track A: DevOps fundamentals (Ubuntu / Docker)"
+            "შესავალი და გარემო": "Introduction and environment"
+            "რესურსები და სერტიფიკაციები": "Resources and certifications"
+            "საქაღალდე": "Folder"
+            "Virtualbox ინსტალაცია": "VirtualBox installation"
+            "Ubuntu ინსტალაცია": "Ubuntu installation"
+            "MobaXterm ინსტალაცია": "MobaXterm installation"
+            "Ubuntu Recovery ინსტალაცია": "Ubuntu recovery install"
+            "ტელეფონიდან წვდომა (Tailscale)": "Access from phone (Tailscale)"
+            "მდგომარეობა": "Status"
+            "Academy (მთავარი)": "Academy (home)"
+            "Linux მოდული (მთავარი)": "Linux module (home)"
+            "Linux საფუძვლები": "Linux basics"
+            "ფაილური სისტემა": "File system"
+            "უფლებები": "Permissions"
+            "მომხმარებლები და ჯგუფები": "Users and groups"
+            "პროცესები": "Processes"
+            "პაკეტების მართვა": "Package management"
+            "ფაილური სისტემის იერარქია (FHS)": "Filesystem hierarchy (FHS)"
+            "პრაქტიკა: პირველი კვირა": "Practice: first week"
+            "პრაქტიკა: ადმინისტრირება": "Practice: administration"
+            "ფაილები და რედაქტორები": "Files and editors"
+            "უფლებები და მომხმარებლები": "Permissions and users"
+            "პროცესები და systemd": "Processes and systemd"
+            "ქსელი და backup": "Network and backup"
+            "დაცვისთვის": "Defense prep"
+            "ბრძანებების ცნობარი": "Command reference"
+            "დღე 1: შესვლა და გარემო": "Day 1: Login and environment"
+            "დღე 2: საქაღალდეები და გზები": "Day 2: Directories and paths"
+            "დღე 3: დალაგება და ძებნა": "Day 3: Sorting and searching"
+            "დღე 4: ლოგები": "Day 4: Logs"
+            "დღე 5: კონფიგურაცია და უფლებები": "Day 5: Configuration and permissions"
+            "დღე 6: რელიზები, ბმულები, backup": "Day 6: Releases, links, backup"
+            "დღე 7: გადაცემა და ჩაბარება": "Day 7: Handover"
+            "შეცდომების კატალოგი": "Error catalog"
+            "დაცვა და ჩაბარება": "Defense and submission"
+            "თვითშემოწმება": "Self-check"
+            "ქსელი და უსაფრთხოება": "Networking and security"
+            "Bash და ავტომატიზაცია": "Bash and automation"
+            "Web სერვერი და ბაზა": "Web server and database"
+            "მონიტორინგი და ლოგები": "Monitoring and logs"
+            "Backup და აღდგენა": "Backup and recovery"
+            "დასკვნითი ამოცანები": "Final tasks"
+            "Production არქიტექტურა": "Production architecture"
+            "Production (მთავარი)": "Production (home)"
+            "არქიტექტურა": "Architecture"
+            "Linux სერვერი": "Linux server"
+            "ქსელი": "Networking"
+            "უსაფრთხოება": "Security"
+            "Docker ინფრასტრუქტურა": "Docker infrastructure"
+            "მონიტორინგი": "Monitoring"
+            "ლოგირება": "Logging"
+            "DevOps ქვიზები": "DevOps quizzes"
+            "ცნობარი": "Reference"
+            "პრობლემების ცნობარი": "Troubleshooting reference"
+            "მონ.ბაზები": "Databases"
+            "PostgreSQL ინსტალაცია": "PostgreSQL installation"
+            "მონ.სკანირება": "Data scanning"
+            "PostGIS ინსტალაცია": "PostGIS installation"
+            "pgAdmin ინსტალაცია": "pgAdmin installation"
+            "პირველი ნაბიჯები": "First steps"
+            "მონაცემთა ტიპები": "Data types"
+            "მონაცემთა ბაზის შექმნა": "Creating a database"
+            "მონაცემთა ბაზის კავშირი QGIS-ში": "Connecting a database in QGIS"
+            "შრის იმპორტი PostgreSQL-ში": "Importing a layer into PostgreSQL"
+            "შრის ექსპორტი PostgreSQL-დან": "Exporting a layer from PostgreSQL"
+            "SQL საფუძვლები": "SQL basics"
+            "სივრცული SQL ფუნქციები": "Spatial SQL functions"
+            "მონიშვნები SQL-ში": "Selections in SQL"
+            "ჯგუფირება და აგრეგაცია SQL-ში": "Grouping and aggregation in SQL"
+            "შრებში ცვლილებები SQL-ში": "Updating layers in SQL"
+            "შრებში ახალი ველები SQL-ში": "Adding fields in SQL"
+            "შრებში ახალი ობიექტები SQL-ში": "Inserting features in SQL"
+            "შრებში ობიექტების წაშლა SQL-ში": "Deleting features in SQL"
+            "შრებში სივრცული ოპერაციები SQL-ში": "Spatial operations in SQL"
+            "რელიეფის პროფილი": "Elevation profile"
+            "წერტილის სიმაღლე": "Point elevation"
+            "დამატებით": "Extras"
+            "სასარგებლო ბმულები": "Useful links"
+            "თარიღები": "Dates"
+            "გამოყენება": "Usage"
+            "წიგნები": "Books"
   - mkdocs-jupyter:
       execute: false
       include_source: true
+      ignore_h1_titles: true   # keep the nav labels from mkdocs.yml instead of the notebook's first heading
+      # The plugin's default ("") becomes <script src=""> and MathJax never loads. This is nbconvert's
+      # own default; the notebook template's MathJax config is written for MathJax 2.
+      custom_mathjax_url: "https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.7/latest.js?config=TeX-AMS_CHTML-full,Safe"
   # სურვილისამებრ: ძველი ბმულების რედირექტები (.md → ახალი მისამართები)
   # - redirects:
   #     redirect_maps:
@@ -205,6 +496,72 @@ nav:
           - რელიეფის ანალიზი: GIS_Basic/Lab/QGIS_Terrain_analysis.md
           - რუკის კომპოზიცია: GIS_Basic/Lab/QGIS_Map_composition.md
 
+    - GIS SKA:
+      - მზადება სერტიფიცირებისთვის:
+        - შეხვედრა 1: GIS_SKA/Certification/Meeting_1.md
+        - შეხვედრა 2: GIS_SKA/Certification/Meeting_2.md
+        - შეხვედრა 3: GIS_SKA/Certification/Meeting_3.md
+        - შეხვედრა 4: GIS_SKA/Certification/Meeting_4.md
+        - შეხვედრა 5: GIS_SKA/Certification/Meeting_5.md
+        - შეხვედრა 6: GIS_SKA/Certification/Meeting_6.md
+        - სერტიფიცირება: GIS_SKA/Certification/Certification.md
+      - შესახებ:
+        - ლექტორი: GIS_SKA/Instructor.md
+        - სილაბუსი: GIS_SKA/Syllabus.md
+        - განრიგი: GIS_SKA/Schedule.md
+        - რესურსები: GIS_SKA/Textbooks.md
+        - ვიდეოები: GIS_SKA/Videos.md
+        - მადლობის გაცხადება: GIS_SKA/Acknowledgments.md
+        - ინფორმაცია: GIS_SKA/Info.md
+        - სხვა მასალა: GIS_SKA/Another_staff.md
+        - პრეზენტაციები: GIS_SKA/Presentations.md
+        - საავტორო უფლებები: GIS_SKA/Copyright_Disclaimer.md
+        - გამოცდა: GIS_SKA/Exam.md
+        - დახმარება: GIS_SKA/Help.md
+      - პროგრამული უზრუნველყოფა:
+        - QGIS: GIS_SKA/Software/QGIS.md
+        - Google Earth: GIS_SKA/Software/GoogleEarth.md
+        - Geoserver: GIS_SKA/Software/Geoserver.md
+      - თეორია:
+        - კომპიუტერის მონაცემები: GIS_SKA/Theory/Computer_Requirements.md
+        - გეოიდი & ელიფსოიდი: GIS_SKA/Theory/Theory.md
+        - GPS: GIS_SKA/Theory/GPS_SJ.md
+        - გეორეფერენცირება: GIS_SKA/Theory/Georeferencing.md
+        - ვექტორული შრის შენახვა: GIS_SKA/Theory/Save_vector_layer.md
+        - პროექტის ფაილი: GIS_SKA/Theory/Project_file.md
+        - შეიპ-ფაილი: GIS_SKA/Theory/Shapefile.md
+        - ბილიკები: GIS_SKA/Theory/Path.md
+        - დროებითი შრე: GIS_SKA/Theory/Scratch_layer.md
+        - სტილები: GIS_SKA/Theory/QML_SLD.md
+        - CAD: GIS_SKA/Theory/CAD.md
+        - რასტრები: GIS_SKA/Theory/Raster.md
+        - რელიეფი: GIS_SKA/Theory/Terrain.md
+        - XML: GIS_SKA/Theory/XML.md
+        - GeoNetwork: GIS_SKA/Theory/GeoNetwork.md
+        - GeoNode: GIS_SKA/Theory/GeoNode.md
+        - GeoJSON: GIS_SKA/Theory/Geojson_formats.md
+        - WEB Services: GIS_SKA/Theory/WEB_Services.md
+        - Win ENV: GIS_SKA/Theory/Win_ENV.md
+        - რუკის კომპოზიცია: GIS_SKA/Theory/Map_composition_theory.md
+        - გეომონაცემთა ბაზები:
+          - Apache parquet: GIS_SKA/Theory/Geodatabase/Apache_parquet.md
+          - Geodatabase: GIS_SKA/Theory/Geodatabase.md
+          - GeodatabaseVS: GIS_SKA/Theory/Geodatabase/GeodatabaseVS.md
+      - Google:
+        - ადგილის სიმაღლე: GIS_SKA/Theory/Google/Placemark_altitudes.md
+        - გუგლის ფორმატები: GIS_SKA/Theory/Google/Google_formats.md
+      - დავალებები:
+        - გეორეფერენცირება: GIS_SKA/Lab/Georeference.md
+        - დიგიტალიზაცია: GIS_SKA/Lab/Digitization.md
+        - გლობალური პოზიციონირება: GIS_SKA/Lab/GPS.md
+        - გეომონაცემთა ბაზები: GIS_SKA/Lab/Geodatabase.md
+        - დიგიტალიზაცია 1: GIS_SKA/Lab/Digitization1.md
+        - მონიშვნები: GIS_SKA/Lab/Selection.md
+        - OGC WEB: GIS_SKA/Lab/OGC_WEB.md
+        - WEB GIS: GIS_SKA/Lab/WEB_GIS.md
+        - ტოპოლოგია: GIS_SKA/Lab/Topology.md
+        - რელიეფის ანალიზი: GIS_SKA/Lab/Terrain_analysis.md
+        - რუკის კომპოზიცია: GIS_SKA/Lab/Map_composition.md
     - პერს.მონ. დაცვა:
       - პერსონალური მონაცემების დაცვა: Personal_Data_Protection/PDP_GIS.md
       - GDPR: Personal_Data_Protection/GDPR.md
@@ -338,6 +695,24 @@ nav:
             - დავალება 5: Programming/PyQGIS/Practice/task_05.md
          - Jupyter Notebook: 
             - მოსახლეობის რაოდენობა: Programming/PyQGIS/PyQGIS_topics/jupyter/population_density_ipyleaflet.ipynb
+    - სივრცითი ალგორითმები:
+      - შესავალი: Programming/Spatial_algorithms/index.md
+      - Quadtree: Programming/Spatial_algorithms/quadtree.md
+      - LOD და Frustum culling: Programming/Spatial_algorithms/lod_frustum.md
+      - ტაილების პირამიდა (XYZ): Programming/Spatial_algorithms/tiles_xyz.md
+      - სივრცითი ინდექსები: Programming/Spatial_algorithms/spatial_indexes.md
+      - ბადეები (Z-order, Hilbert, H3): Programming/Spatial_algorithms/grids_hex.md
+      - გლობალური ბადეები (S2 და H3): Programming/Spatial_algorithms/s2_h3.md
+      - TIN და Delaunay: Programming/Spatial_algorithms/tin_delaunay.md
+      - Voronoi და Thiessen: Programming/Spatial_algorithms/voronoi.md
+      - ინტერპოლაცია (IDW, Kriging): Programming/Spatial_algorithms/interpolation.md
+      - კონტურები (Marching squares): Programming/Spatial_algorithms/contours.md
+      - ხილვადობა (Viewshed): Programming/Spatial_algorithms/viewshed.md
+      - კლასტერიზაცია (DBSCAN, k-means): Programming/Spatial_algorithms/clustering.md
+      - გეომეტრიული ალგორითმები: Programming/Spatial_algorithms/geometry_algorithms.md
+      - პოლიგონების გადაკვეთა (overlay): Programming/Spatial_algorithms/clipping.md
+      - გრაფები (Dijkstra, A*): Programming/Spatial_algorithms/graph_algorithms.md
+      - პრაქტიკა (პროექტები): Programming/Spatial_algorithms/practice.md
     - სივრცული პითონი:
       - რესურსები: Programming/Spatial_python/resources.md
 
@@ -370,25 +745,118 @@ nav:
         - Linux/Lab/index.md
         - ლაბი 02 — ფაილები: Linux/Lab/lab_02_files.md
     - Dev Ops:
+      - 'მთავარი გვერდი': Dev_ops/index.md
       - შესავალი: Dev_ops/intro.md
       - მოდული: Dev_ops/Other/Steps.md
-      - 'QGIS':
-        - შესავალი: Dev_ops/intro.md
       - 'Geoserver':
         - შესავალი: Dev_ops/intro.md
         - თეორია:
           - Java Heap: Dev_ops/GeoServer/Theory/Java_Heap_and_Dump_GeoServer.md
-      - 'MapStore':
-        - შესავალი: Dev_ops/intro.md
-      - 'OS':
-        - შესავალი: Dev_ops/intro.md
       - 'Web Server':
         - შესავალი: Dev_ops/intro.md
         - Http: Dev_ops/Web_server/http.md
       - 'Cloud':
         - ღრუბლოვანი გამოთვლები GIS-ში: Dev_ops/Cloud/cloud-computing-gis.md
-      - 'სხვა':
-        - curl: Dev_ops/Other/curl.md
+      - 'სასწავლო ტრეკები': Dev_ops/Tracks.md
+      - 'ტრეკი A: DevOps საფუძვლები (Ubuntu / Docker)':
+        - 'მთავარი': Dev_ops/Fundamentals/index.md
+        - 'შესავალი და გარემო':
+          - 'რესურსები და სერტიფიკაციები': Dev_ops/Fundamentals/resources.md
+          - 'საქაღალდე': Dev_ops/Fundamentals/setup/folder.md
+          - 'Virtualbox ინსტალაცია': Dev_ops/Fundamentals/setup/setup-virtualbox.md
+          - 'Ubuntu ინსტალაცია': Dev_ops/Fundamentals/setup/setup-ubuntu.md
+          - 'MobaXterm ინსტალაცია': Dev_ops/Fundamentals/setup/setup-mobaxterm.md
+          - 'Ubuntu Recovery ინსტალაცია': Dev_ops/Fundamentals/setup/setup-recovery-ubuntu.md
+          - 'ტელეფონიდან წვდომა (Tailscale)': Dev_ops/Fundamentals/setup/phone-access.md
+          - 'მდგომარეობა': Dev_ops/Fundamentals/tasks/task.md
+          - 'Virtual Machine': Dev_ops/Fundamentals/tasks/task1.md
+        - 'Linux':
+          - 'Academy (მთავარი)': Dev_ops/Fundamentals/academy/index.md
+          - 'Linux მოდული (მთავარი)': Dev_ops/Fundamentals/academy/linux/index.md
+          - 'Linux საფუძვლები': Dev_ops/Fundamentals/academy/linux/fundamentals.md
+          - 'ფაილური სისტემა': Dev_ops/Fundamentals/academy/linux/filesystem.md
+          - 'უფლებები': Dev_ops/Fundamentals/academy/linux/permissions.md
+          - 'მომხმარებლები და ჯგუფები': Dev_ops/Fundamentals/academy/linux/users-groups.md
+          - 'პროცესები': Dev_ops/Fundamentals/academy/linux/processes.md
+          - 'პაკეტების მართვა': Dev_ops/Fundamentals/academy/linux/package-management.md
+          - 'ფაილური სისტემის იერარქია (FHS)': Dev_ops/Fundamentals/linux/filesystem-hierarchy.md
+          - 'Linux Cheat Sheet': Dev_ops/Fundamentals/linux/cheatsheet.md
+          - 'პრაქტიკა: პირველი კვირა':
+            - 'მთავარი': Dev_ops/Fundamentals/linux-week1/index.md
+            - 'ბრძანებების ცნობარი': Dev_ops/Fundamentals/linux-week1/commands.md
+            - 'დღე 1: შესვლა და გარემო': Dev_ops/Fundamentals/linux-week1/day1.md
+            - 'დღე 2: საქაღალდეები და გზები': Dev_ops/Fundamentals/linux-week1/day2.md
+            - 'დღე 3: დალაგება და ძებნა': Dev_ops/Fundamentals/linux-week1/day3.md
+            - 'დღე 4: ლოგები': Dev_ops/Fundamentals/linux-week1/day4.md
+            - 'დღე 5: კონფიგურაცია და უფლებები': Dev_ops/Fundamentals/linux-week1/day5.md
+            - 'დღე 6: რელიზები, ბმულები, backup': Dev_ops/Fundamentals/linux-week1/day6.md
+            - 'დღე 7: გადაცემა და ჩაბარება': Dev_ops/Fundamentals/linux-week1/day7.md
+            - 'შეცდომების კატალოგი': Dev_ops/Fundamentals/linux-week1/errors.md
+            - 'დაცვა და ჩაბარება': Dev_ops/Fundamentals/linux-week1/defense.md
+            - 'თვითშემოწმება': Dev_ops/Fundamentals/linux-week1/self-check.md
+          - 'პრაქტიკა: ადმინისტრირება':
+            - 'მთავარი': Dev_ops/Fundamentals/linux-practice2/index.md
+            - 'ბრძანებების ცნობარი': Dev_ops/Fundamentals/linux-practice2/commands.md
+            - 'ფაილები და რედაქტორები': Dev_ops/Fundamentals/linux-practice2/block-a.md
+            - 'უფლებები და მომხმარებლები': Dev_ops/Fundamentals/linux-practice2/block-b.md
+            - 'პროცესები და systemd': Dev_ops/Fundamentals/linux-practice2/block-c.md
+            - 'ქსელი და backup': Dev_ops/Fundamentals/linux-practice2/block-d.md
+            - 'შეცდომების კატალოგი': Dev_ops/Fundamentals/linux-practice2/errors.md
+            - 'დაცვისთვის': Dev_ops/Fundamentals/linux-practice2/defense.md
+            - 'თვითშემოწმება': Dev_ops/Fundamentals/linux-practice2/self-check.md
+          - 'System Update': Dev_ops/Fundamentals/tasks/task5.md
+          - 'User and Permission Management': Dev_ops/Fundamentals/tasks/task6.md
+        - 'ქსელი და უსაფრთხოება':
+          - 'Network Setup': Dev_ops/Fundamentals/tasks/task2.md
+          - 'Static IP Configuration': Dev_ops/Fundamentals/tasks/task3.md
+          - 'SSH Configuration': Dev_ops/Fundamentals/tasks/task4.md
+          - 'Firewall Setup': Dev_ops/Fundamentals/tasks/task7.md
+          - 'Network Diagnostics': Dev_ops/Fundamentals/tasks/task22.md
+          - 'Security Audit': Dev_ops/Fundamentals/tasks/task23.md
+        - 'Bash და ავტომატიზაცია':
+          - 'Automated Backup Script': Dev_ops/Fundamentals/tasks/task11.md
+          - 'Cron Automation': Dev_ops/Fundamentals/tasks/task12.md
+        - 'Git':
+          - 'Git Repository Setup': Dev_ops/Fundamentals/tasks/task18.md
+        - 'Web სერვერი და ბაზა':
+          - 'Web Server Installation': Dev_ops/Fundamentals/tasks/task8.md
+          - 'Custom Website Deploy': Dev_ops/Fundamentals/tasks/task9.md
+          - 'Database Installation': Dev_ops/Fundamentals/tasks/task10.md
+          - 'Reverse Proxy Configuration': Dev_ops/Fundamentals/tasks/task16.md
+          - 'SSL Certificate': Dev_ops/Fundamentals/tasks/task17.md
+        - 'Docker':
+          - 'Docker Installation': Dev_ops/Fundamentals/tasks/task14.md
+          - 'Containerized Application': Dev_ops/Fundamentals/tasks/task15.md
+        - 'CI/CD':
+          - 'Deployment Script': Dev_ops/Fundamentals/tasks/task19.md
+        - 'მონიტორინგი და ლოგები':
+          - 'Log Monitoring': Dev_ops/Fundamentals/tasks/task13.md
+          - 'System Resource Monitoring': Dev_ops/Fundamentals/tasks/task20.md
+          - 'Disk Space Management': Dev_ops/Fundamentals/tasks/task21.md
+        - 'Backup და აღდგენა':
+          - 'Disaster Recovery Test': Dev_ops/Fundamentals/tasks/task24.md
+        - 'დასკვნითი ამოცანები':
+          - 'Performance Optimization': Dev_ops/Fundamentals/tasks/task25.md
+          - 'Documentation': Dev_ops/Fundamentals/tasks/task26.md
+          - 'Final Presentation': Dev_ops/Fundamentals/tasks/task27.md
+        - 'Production არქიტექტურა':
+          - 'Production (მთავარი)': Dev_ops/Fundamentals/production/index.md
+          - 'არქიტექტურა': Dev_ops/Fundamentals/production/architecture.md
+          - 'Linux სერვერი': Dev_ops/Fundamentals/production/linux-server.md
+          - 'ქსელი': Dev_ops/Fundamentals/production/networking.md
+          - 'უსაფრთხოება': Dev_ops/Fundamentals/production/security.md
+          - 'Docker ინფრასტრუქტურა': Dev_ops/Fundamentals/production/docker-infrastructure.md
+          - 'Nginx': Dev_ops/Fundamentals/production/nginx.md
+          - 'CI/CD': Dev_ops/Fundamentals/production/cicd.md
+          - 'მონიტორინგი': Dev_ops/Fundamentals/production/monitoring.md
+          - 'ლოგირება': Dev_ops/Fundamentals/production/logging.md
+          - 'Backup და აღდგენა': Dev_ops/Fundamentals/production/backup-recovery.md
+          - 'Disaster Recovery': Dev_ops/Fundamentals/production/disaster-recovery.md
+        - 'ქვიზები':
+          - 'DevOps ქვიზები': Dev_ops/Fundamentals/quiz.md
+        - 'ცნობარი':
+          - 'ბრძანებების ცნობარი': Dev_ops/Fundamentals/commands.md
+          - 'პრობლემების ცნობარი': Dev_ops/Fundamentals/troubleshooting.md
   - მონ.ბაზები:
       - 'PostgreSQL':
         - 'რესურსები': './Programming/Database/PostgreSQL/resources.md'
