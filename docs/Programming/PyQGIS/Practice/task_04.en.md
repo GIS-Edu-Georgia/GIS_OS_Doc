@@ -1,92 +1,100 @@
 # 📝 Assignment 4
 
-**Required topics:** [Attribute selection](../PyQGIS_topics/PyQGIS_SQL_Spatial_Selection.md), [Geometry conversions](../PyQGIS_topics/PyQGIS_Geometry_Conversions.md), [Creating layers](../PyQGIS_topics/PyQGIS_Create_layer.md), [Coordinate conversion](../PyQGIS_topics/PyQGIS_coordinates.md)
+**Required topics:** [DEM processing](../PyQGIS_topics/PyQGIS_Raster_DEM.md), [Vector processing](../PyQGIS_topics/PyQGIS_Vector_Processing.md)
 
-**Data:** `sample_data/practice/task_04/` (`points`, `sdstas`, `koordinatebi.txt`)
+**Data:** SRTM tiles `N42E042.hgt`, `N42E043.hgt` (SRTMGL1, 1 arc-second ≈ 30 m, EPSG:4326) and the OpenStreetMap layer `gis_osm_adminareas_a_free_1.shp` (EPSG:4326).
+
+**Files to download:**
+
+- [`SRTM_N42E042_N42E043.7z`](https://github.com/GIS-Edu-Georgia/GIS_OS_Doc/releases/download/srtm-data-v1/SRTM_N42E042_N42E043.7z): SRTM tiles `N42E042.hgt`, `N42E043.hgt` (18 MB, 52 MB after extraction; requires [7-Zip](https://www.7-zip.org/)).
+- [`OSM_shp_PyQGIS.zip`](https://github.com/GIS-Edu-Georgia/GIS_OS_Doc/releases/download/osm-data-v1/OSM_shp_PyQGIS.zip): OpenStreetMap layers (8 MB); for this assignment you need `gis_osm_adminareas_a_free_1.shp` from the folder `OSM_shp_light_pyQGIS`.
 
 ---
 
 ## Part 1 (folder: `part_1`)
 
-1. Load `points` and filter the features where `real` = 1. Save them as `my_shp1.shp`.
-2. Load `points`, delete the geometrically duplicated features and save the result as `my_shp_without_geo_duplicates`.
-3. Load `my_shp_without_geo_duplicates`, delete the column `ORIG_FID` and save the result as `my_shp_without_ORIG_FID`.
+1. Merge the raster tiles `N42E042` and `N42E043`. Save the result as `dem_merged.tif`.
+2. Merge all features of the layer `gis_osm_adminareas_a_free_1` into a single feature to obtain one common boundary. Save it as `adminareas_dissolved`.
+3. Clip the merged raster (`dem_merged`) with the merged boundary (`adminareas_dissolved`). Save the result as `dem_clip.tif`.
 
-??? success "Solution"
+??? success "Solution 1.1"
     ```python
-    pts = QgsVectorLayer(base + '/shp/points.shp', 'points', 'ogr')
+    tile1 = base + '/Raster/N42E042.hgt'
+    tile2 = base + '/Raster/N42E043.hgt'
 
-    # 1
-    processing.run('native:extractbyexpression', {
-        'INPUT': pts, 'EXPRESSION': '"real" = 1',
-        'OUTPUT': base + '/shp/my_shp1.shp'})
-
-    # 2
-    processing.run('native:deleteduplicategeometries', {
-        'INPUT': pts, 'OUTPUT': base + '/shp/my_shp_without_geo_duplicates.shp'})
-
-    # 3
-    nodup = QgsVectorLayer(base + '/shp/my_shp_without_geo_duplicates.shp', 'nodup', 'ogr')
-    processing.run('native:deletecolumn', {
-        'INPUT': nodup, 'COLUMN': ['ORIG_FID'],
-        'OUTPUT': base + '/shp/my_shp_without_ORIG_FID.shp'})
+    processing.run('gdal:merge', {
+        'INPUT': [tile1, tile2],
+        'PCT': False, 'SEPARATE': False,
+        'NODATA_INPUT': None, 'NODATA_OUTPUT': None,
+        'OPTIONS': '', 'EXTRA': '',
+        'DATA_TYPE': 1,            # Int16 (the SRTM data type)
+        'OUTPUT': base + '/Raster/dem_merged.tif'})
     ```
+
+??? success "Solution 1.2"
+    ```python
+    processing.run('native:dissolve', {
+        'INPUT': base + '/shp/gis_osm_adminareas_a_free_1.shp',
+        'FIELD': [],               # empty list: all features together
+        'OUTPUT': base + '/shp/adminareas_dissolved.shp'})
+    ```
+
+??? success "Solution 1.3"
+    ```python
+    processing.run('gdal:cliprasterbymasklayer', {
+        'INPUT': base + '/Raster/dem_merged.tif',
+        'MASK': base + '/shp/adminareas_dissolved.shp',
+        'SOURCE_CRS': None, 'TARGET_CRS': None, 'TARGET_EXTENT': None,
+        'NODATA': -32768,
+        'ALPHA_BAND': False,
+        'CROP_TO_CUTLINE': False,  # see the note
+        'KEEP_RESOLUTION': True, 'SET_RESOLUTION': False,
+        'MULTITHREADING': False,
+        'OPTIONS': 'COMPRESS=DEFLATE', 'DATA_TYPE': 0, 'EXTRA': '',
+        'OUTPUT': base + '/Raster/dem_clip.tif'})
+    ```
+    > The boundary covers the whole of Georgia and extends far beyond the two tiles. With `CROP_TO_CUTLINE` switched on, the result is stretched to the full extent of the boundary and becomes very large. With it switched off the raster keeps its own extent and the cells outside the boundary become `NODATA`. Both layers are in EPSG:4326, so no reprojection is needed.
 
 ---
 
 ## Part 2 (folder: `part_2`)
 
-1. Load `sdstas` and convert its geometry to lines. Save the result as `sdstas_line`.
-2. Create a point layer `test1.shp` with the fields `ID` (int), `Name` (string), `Person_ID` (double); CRS EPSG:4326.
-3. Create a point layer `test_1.shp` with the fields `ID` (int), `saxelwodeba` (string), `tipi` (string); CRS EPSG:32638. Add one record at the coordinates **4683402.40, 358412.16** (the start point): ID = 1, first text field "saxeli", second "ucnobia".
-4. The folder contains `koordinatebi.txt`. Use PyQGIS to convert both coordinates to decimal degrees.
+On the raster **`N42E042`** (a single tile, not the merged one):
 
-??? success "Solution 2.1"
+1. Reproject the raster to EPSG:32638 (UTM 38N), cell size 30 m, *bilinear* resampling. Save it as `N42E042_utm.tif`. (Reason: the raster is in degrees but the heights are in metres, so slope is computed wrongly in a geographic CRS.)
+2. On the reprojected raster (`N42E042_utm`) create the slope. Save it as `N42E042_slope.tif`.
+3. Create the aspect. Save it as `N42E042_aspect.tif`.
+4. Create the hillshade. Save it as `N42E042_hillshade.tif`.
+
+??? success "Solution 2.1 – 2.4"
     ```python
-    sd = QgsVectorLayer(base + '/shp/sdstas.shp', 'sdstas', 'ogr')
-    # polygons -> lines (for points, use native:pointstopath)
-    processing.run('native:polygonstolines', {
-        'INPUT': sd, 'OUTPUT': base + '/shp/sdstas_line.shp'})
+    # 1. Reproject to UTM: the raster is in degrees (EPSG:4326) and the heights in metres,
+    # so without UTM the slope would be almost 90° everywhere.
+    processing.run('gdal:warpreproject', {
+        'INPUT': base + '/Raster/N42E042.hgt',
+        'SOURCE_CRS': QgsCoordinateReferenceSystem('EPSG:4326'),
+        'TARGET_CRS': QgsCoordinateReferenceSystem('EPSG:32638'),
+        'RESAMPLING': 1,           # bilinear
+        'NODATA': None, 'TARGET_RESOLUTION': 30,
+        'OPTIONS': 'COMPRESS=DEFLATE', 'DATA_TYPE': 0,
+        'TARGET_EXTENT': None, 'TARGET_EXTENT_CRS': None,
+        'MULTITHREADING': False, 'EXTRA': '',
+        'OUTPUT': base + '/Raster/N42E042_utm.tif'})
+    dem = base + '/Raster/N42E042_utm.tif'
+
+    # 2. Slope
+    processing.run('native:slope', {
+        'INPUT': dem, 'Z_FACTOR': 1,
+        'OUTPUT': base + '/Raster/N42E042_slope.tif'})
+
+    # 3. Aspect
+    processing.run('native:aspect', {
+        'INPUT': dem, 'Z_FACTOR': 1,
+        'OUTPUT': base + '/Raster/N42E042_aspect.tif'})
+
+    # 4. Hillshade
+    processing.run('native:hillshade', {
+        'INPUT': dem, 'Z_FACTOR': 1, 'AZIMUTH': 300, 'V_ANGLE': 40,
+        'OUTPUT': base + '/Raster/N42E042_hillshade.tif'})
     ```
-
-??? success "Solution 2.2 – 2.3"
-    ```python
-    from qgis.PyQt.QtCore import QVariant
-
-    fields = QgsFields()
-    fields.append(QgsField('ID', QVariant.Int))
-    fields.append(QgsField('Name', QVariant.String))
-    fields.append(QgsField('Person_ID', QVariant.Double))
-    w = QgsVectorFileWriter(base + '/shp/test1.shp', 'UTF-8', fields,
-        QgsWkbTypes.Point, QgsCoordinateReferenceSystem('EPSG:4326'), 'ESRI Shapefile')
-    del w   # close the file
-
-    fields = QgsFields()
-    fields.append(QgsField('ID', QVariant.Int))
-    fields.append(QgsField('saxelwodeba', QVariant.String))
-    fields.append(QgsField('tipi', QVariant.String))
-    w = QgsVectorFileWriter(base + '/shp/test_1.shp', 'UTF-8', fields,
-        QgsWkbTypes.Point, QgsCoordinateReferenceSystem('EPSG:32638'), 'ESRI Shapefile')
-    f = QgsFeature(fields)
-    # 358412.16 = X (easting), 4683402.40 = Y (northing)
-    f.setGeometry(QgsGeometry.fromPointXY(QgsPointXY(358412.16, 4683402.40)))
-    f.setAttributes([1, 'saxeli', 'ucnobia'])
-    w.addFeature(f)
-    del w
-    ```
-    > The assignment writes the coordinates Y first (4683402.40), then X (358412.16). In UTM the X value (easting) has 6 digits, so you have to swap their order in `QgsPointXY`.
-
-??? success "Solution 2.4"
-    ```python
-    tr = QgsCoordinateTransform(QgsCoordinateReferenceSystem('EPSG:32638'),
-                                QgsCoordinateReferenceSystem('EPSG:4326'),
-                                QgsProject.instance())
-    with open(base + '/koordinatebi.txt', encoding='utf-8') as fh:
-        for line in fh:
-            parts = line.replace(',', ' ').split()
-            if len(parts) < 2:
-                continue
-            x, y = float(parts[0]), float(parts[1])   # check the file format
-            p = tr.transform(QgsPointXY(x, y))
-            print(round(p.y(), 6), round(p.x(), 6))    # lat, lon
-    ```
+    > On a DEM in a geographic CRS (degrees) these algorithms take the cell size in degrees but the heights in metres, so the slope is almost 90° everywhere (in a test: mean ≈ 89°, against ≈ 17° after reprojecting to UTM). `Z_FACTOR = 1` is correct only in a metric CRS.

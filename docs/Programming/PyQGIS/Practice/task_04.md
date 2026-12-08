@@ -1,92 +1,100 @@
 # 📝 დავალება 4
 
-**საჭირო თემები:** [ატრიბუტული მონიშვნები](../PyQGIS_topics/PyQGIS_SQL_Spatial_Selection.md), [გეომეტრიის ცვლილება](../PyQGIS_topics/PyQGIS_Geometry_Conversions.md), [შრის შექმნა](../PyQGIS_topics/PyQGIS_Create_layer.md), [კოორდინატების კონვერტაცია](../PyQGIS_topics/PyQGIS_coordinates.md)
+**საჭირო თემები:** [DEM-ის დამუშავება](../PyQGIS_topics/PyQGIS_Raster_DEM.md), [ვექტორული დამუშავება](../PyQGIS_topics/PyQGIS_Vector_Processing.md)
 
-**მონაცემები:** `sample_data/practice/task_04/` (`points`, `sdstas`, `koordinatebi.txt`)
+**მონაცემები:** SRTM ფილები `N42E042.hgt`, `N42E043.hgt` (SRTMGL1, 1 რკ. წამი ≈ 30 მ, EPSG:4326) და OpenStreetMap-ის შრე `gis_osm_adminareas_a_free_1.shp` (EPSG:4326).
+
+**ჩამოსატვირთი ფაილები:**
+
+- [`SRTM_N42E042_N42E043.7z`](https://github.com/GIS-Edu-Georgia/GIS_OS_Doc/releases/download/srtm-data-v1/SRTM_N42E042_N42E043.7z): SRTM ფილები `N42E042.hgt`, `N42E043.hgt` (18 MB, ამოარქივების შემდეგ 52 MB; საჭიროა [7-Zip](https://www.7-zip.org/)).
+- [`OSM_shp_PyQGIS.zip`](https://github.com/GIS-Edu-Georgia/GIS_OS_Doc/releases/download/osm-data-v1/OSM_shp_PyQGIS.zip): OpenStreetMap-ის შრეები (8 MB); ამ დავალებისთვის გჭირდებათ `gis_osm_adminareas_a_free_1.shp` საქაღალდიდან `OSM_shp_light_pyQGIS`.
 
 ---
 
 ## ნაწილი 1 (საქაღალდე: `part_1`)
 
-1. ჩატვირთეთ `points` და გაფილტრეთ ობიექტები, სადაც `real` = 1. შეინახეთ `my_shp1.shp`.
-2. ჩატვირთეთ `points`, წაშალეთ გეომეტრიულად დუბლირებული ობიექტები და შეინახეთ `my_shp_without_geo_duplicates`.
-3. ჩატვირთეთ `my_shp_without_geo_duplicates`, წაშალეთ სვეტი `ORIG_FID` და შეინახეთ `my_shp_without_ORIG_FID`.
+1. გააერთიანეთ რასტრული ფილები `N42E042` და `N42E043`. შეინახეთ `dem_merged.tif`.
+2. `gis_osm_adminareas_a_free_1` შრის ყველა ობიექტი გააერთიანეთ ერთ ობიექტად, რომ მიიღოთ ერთიანი საზღვარი. შეინახეთ `adminareas_dissolved`.
+3. მოჭერით გაერთიანებული რასტრი (`dem_merged`) გაერთიანებული საზღვრით (`adminareas_dissolved`). შეინახეთ `dem_clip.tif`.
 
-??? success "ამოხსნა"
+??? success "ამოხსნა 1.1"
     ```python
-    pts = QgsVectorLayer(base + '/shp/points.shp', 'points', 'ogr')
+    tile1 = base + '/Raster/N42E042.hgt'
+    tile2 = base + '/Raster/N42E043.hgt'
 
-    # 1
-    processing.run('native:extractbyexpression', {
-        'INPUT': pts, 'EXPRESSION': '"real" = 1',
-        'OUTPUT': base + '/shp/my_shp1.shp'})
-
-    # 2
-    processing.run('native:deleteduplicategeometries', {
-        'INPUT': pts, 'OUTPUT': base + '/shp/my_shp_without_geo_duplicates.shp'})
-
-    # 3
-    nodup = QgsVectorLayer(base + '/shp/my_shp_without_geo_duplicates.shp', 'nodup', 'ogr')
-    processing.run('native:deletecolumn', {
-        'INPUT': nodup, 'COLUMN': ['ORIG_FID'],
-        'OUTPUT': base + '/shp/my_shp_without_ORIG_FID.shp'})
+    processing.run('gdal:merge', {
+        'INPUT': [tile1, tile2],
+        'PCT': False, 'SEPARATE': False,
+        'NODATA_INPUT': None, 'NODATA_OUTPUT': None,
+        'OPTIONS': '', 'EXTRA': '',
+        'DATA_TYPE': 1,            # Int16 (SRTM-ის ტიპი)
+        'OUTPUT': base + '/Raster/dem_merged.tif'})
     ```
+
+??? success "ამოხსნა 1.2"
+    ```python
+    processing.run('native:dissolve', {
+        'INPUT': base + '/shp/gis_osm_adminareas_a_free_1.shp',
+        'FIELD': [],               # ცარიელი სია: ყველა ობიექტი ერთად
+        'OUTPUT': base + '/shp/adminareas_dissolved.shp'})
+    ```
+
+??? success "ამოხსნა 1.3"
+    ```python
+    processing.run('gdal:cliprasterbymasklayer', {
+        'INPUT': base + '/Raster/dem_merged.tif',
+        'MASK': base + '/shp/adminareas_dissolved.shp',
+        'SOURCE_CRS': None, 'TARGET_CRS': None, 'TARGET_EXTENT': None,
+        'NODATA': -32768,
+        'ALPHA_BAND': False,
+        'CROP_TO_CUTLINE': False,  # იხილეთ შენიშვნა
+        'KEEP_RESOLUTION': True, 'SET_RESOLUTION': False,
+        'MULTITHREADING': False,
+        'OPTIONS': 'COMPRESS=DEFLATE', 'DATA_TYPE': 0, 'EXTRA': '',
+        'OUTPUT': base + '/Raster/dem_clip.tif'})
+    ```
+    > საზღვარი მთელ საქართველოს ფარავს და ორი ფილის ფარგლებს ბევრად სცდება. თუ `CROP_TO_CUTLINE` ჩართულია, შედეგი საზღვრის მთელ გაბარიტზე გაიწელება და ძალიან დიდი გამოვა. გამორთვისას რასტრი თავის გაბარიტს ინარჩუნებს და საზღვარს გარეთ უჯრედები `NODATA` ხდება. ორივე შრე EPSG:4326-შია, ამიტომ გადაპროექცია საჭირო არ არის.
 
 ---
 
 ## ნაწილი 2 (საქაღალდე: `part_2`)
 
-1. ჩატვირთეთ `sdstas` და გადაიყვანეთ მისი გეომეტრია ხაზებად. შეინახეთ `sdstas_line`.
-2. შექმენით წერტილოვანი შრე `test1.shp` ველებით: `ID` (int), `Name` (string), `Person_ID` (double); CRS EPSG:4326.
-3. შექმენით წერტილოვანი შრე `test_1.shp` ველებით: `ID` (int), `saxelwodeba` (string), `tipi` (string); CRS EPSG:32638. დაამატეთ ერთი ჩანაწერი კოორდინატებით **4683402.40, 358412.16** (საწყისი წერტილი): ID = 1, პირველი ტექსტური ველი „saxeli", მეორე „ucnobia".
-4. საქაღალდეში არის `koordinatebi.txt`. PyQGIS-ით გადაიყვანეთ ორივე კოორდინატი ათწილად გრადუსებში.
+რასტრზე **`N42E042`** (ერთ ფილაზე, არა გაერთიანებულზე):
 
-??? success "ამოხსნა 2.1"
+1. გადაიყვანეთ რასტრი EPSG:32638-ში (UTM 38N), უჯრედის ზომა 30 მ, ინტერპოლაცია *bilinear*. შეინახეთ `N42E042_utm.tif`. (მიზეზი: რასტრი გრადუსებშია, სიმაღლე კი მეტრებში, ამიტომ დახრილობა გეოგრაფიულ CRS-ში არასწორად გამოითვლება.)
+2. გადაყვანილ რასტრზე (`N42E042_utm`) ააგეთ ფერდობების დახრილობა (*slope*). შეინახეთ `N42E042_slope.tif`.
+3. ააგეთ ექსპოზიცია (*aspect*). შეინახეთ `N42E042_aspect.tif`.
+4. ააგეთ რელიეფის ჩრდილი (*hillshade*). შეინახეთ `N42E042_hillshade.tif`.
+
+??? success "ამოხსნა 2.1 – 2.4"
     ```python
-    sd = QgsVectorLayer(base + '/shp/sdstas.shp', 'sdstas', 'ogr')
-    # პოლიგონები -> ხაზები (წერტილის შემთხვევაში გამოიყენეთ native:pointstopath)
-    processing.run('native:polygonstolines', {
-        'INPUT': sd, 'OUTPUT': base + '/shp/sdstas_line.shp'})
+    # 1. გადაყვანა UTM-ში: რასტრი გრადუსებშია (EPSG:4326), სიმაღლე კი მეტრებში,
+    # ამიტომ UTM-ის გარეშე დახრილობა თითქმის ყველგან 90° გამოვა.
+    processing.run('gdal:warpreproject', {
+        'INPUT': base + '/Raster/N42E042.hgt',
+        'SOURCE_CRS': QgsCoordinateReferenceSystem('EPSG:4326'),
+        'TARGET_CRS': QgsCoordinateReferenceSystem('EPSG:32638'),
+        'RESAMPLING': 1,           # bilinear
+        'NODATA': None, 'TARGET_RESOLUTION': 30,
+        'OPTIONS': 'COMPRESS=DEFLATE', 'DATA_TYPE': 0,
+        'TARGET_EXTENT': None, 'TARGET_EXTENT_CRS': None,
+        'MULTITHREADING': False, 'EXTRA': '',
+        'OUTPUT': base + '/Raster/N42E042_utm.tif'})
+    dem = base + '/Raster/N42E042_utm.tif'
+
+    # 2. დახრილობა
+    processing.run('native:slope', {
+        'INPUT': dem, 'Z_FACTOR': 1,
+        'OUTPUT': base + '/Raster/N42E042_slope.tif'})
+
+    # 3. ექსპოზიცია
+    processing.run('native:aspect', {
+        'INPUT': dem, 'Z_FACTOR': 1,
+        'OUTPUT': base + '/Raster/N42E042_aspect.tif'})
+
+    # 4. რელიეფის ჩრდილი
+    processing.run('native:hillshade', {
+        'INPUT': dem, 'Z_FACTOR': 1, 'AZIMUTH': 300, 'V_ANGLE': 40,
+        'OUTPUT': base + '/Raster/N42E042_hillshade.tif'})
     ```
-
-??? success "ამოხსნა 2.2 – 2.3"
-    ```python
-    from qgis.PyQt.QtCore import QVariant
-
-    fields = QgsFields()
-    fields.append(QgsField('ID', QVariant.Int))
-    fields.append(QgsField('Name', QVariant.String))
-    fields.append(QgsField('Person_ID', QVariant.Double))
-    w = QgsVectorFileWriter(base + '/shp/test1.shp', 'UTF-8', fields,
-        QgsWkbTypes.Point, QgsCoordinateReferenceSystem('EPSG:4326'), 'ESRI Shapefile')
-    del w   # ფაილის დახურვა
-
-    fields = QgsFields()
-    fields.append(QgsField('ID', QVariant.Int))
-    fields.append(QgsField('saxelwodeba', QVariant.String))
-    fields.append(QgsField('tipi', QVariant.String))
-    w = QgsVectorFileWriter(base + '/shp/test_1.shp', 'UTF-8', fields,
-        QgsWkbTypes.Point, QgsCoordinateReferenceSystem('EPSG:32638'), 'ESRI Shapefile')
-    f = QgsFeature(fields)
-    # 358412.16 = X (easting), 4683402.40 = Y (northing)
-    f.setGeometry(QgsGeometry.fromPointXY(QgsPointXY(358412.16, 4683402.40)))
-    f.setAttributes([1, 'saxeli', 'ucnobia'])
-    w.addFeature(f)
-    del w
-    ```
-    > პირობაში კოორდინატები ჯერ Y-ით (4683402.40), შემდეგ X-ით (358412.16) არის დაწერილი. UTM-ში X (easting) 6-ციფრიანია, ამიტომ `QgsPointXY`-ში მათი თანმიმდევრობა უნდა შეატრიალოთ.
-
-??? success "ამოხსნა 2.4"
-    ```python
-    tr = QgsCoordinateTransform(QgsCoordinateReferenceSystem('EPSG:32638'),
-                                QgsCoordinateReferenceSystem('EPSG:4326'),
-                                QgsProject.instance())
-    with open(base + '/koordinatebi.txt', encoding='utf-8') as fh:
-        for line in fh:
-            parts = line.replace(',', ' ').split()
-            if len(parts) < 2:
-                continue
-            x, y = float(parts[0]), float(parts[1])   # ფაილის ფორმატი შეამოწმეთ
-            p = tr.transform(QgsPointXY(x, y))
-            print(round(p.y(), 6), round(p.x(), 6))    # lat, lon
-    ```
+    > გეოგრაფიულ CRS-ში (გრადუსი) მდებარე DEM-ზე ეს ალგორითმები უჯრედის ზომას გრადუსებად იღებს, სიმაღლეს კი მეტრებად და დახრილობა თითქმის ყველგან 90° გამოდის (გამოცდაზე: საშუალო ≈ 89°, მაშინ როცა UTM-ში გადაყვანის შემდეგ ≈ 17°). `Z_FACTOR = 1` მხოლოდ მეტრულ CRS-შია სწორი.
