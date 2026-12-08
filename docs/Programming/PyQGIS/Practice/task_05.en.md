@@ -1,87 +1,96 @@
 # 📝 Assignment 5
 
-**Required topics:** [Raster statistics](../PyQGIS_topics/PyQGIS_Raster_Statistics.md), [Terrain](../PyQGIS_topics/PyQGIS_Raster_DEM.md)
+**Required topics:** [DEM processing](../PyQGIS_topics/PyQGIS_Raster_DEM.md), [Raster statistics](../PyQGIS_topics/PyQGIS_Raster_Statistics.md)
 
-**Data:** `sample_data/practice/task_05/` (`Raster/srtm_45_04.tif`, `shp/geo_regions.shp`)
+**Data:** SRTM tile `N42E042.hgt` (SRTMGL1, 1 arc-second ≈ 30 m, EPSG:4326).
+
+**Files to download:**
+
+- [`SRTM_N42E042_N42E043.7z`](https://github.com/GIS-Edu-Georgia/GIS_OS_Doc/releases/download/srtm-data-v1/SRTM_N42E042_N42E043.7z): SRTM tiles (18 MB, 52 MB after extraction; requires [7-Zip](https://www.7-zip.org/)). For this assignment you need only `N42E042.hgt`.
 
 ---
 
-## Part 1
+## Part 1 (folder: `part_1`)
 
-1. Load the raster `srtm_45_04` and use PyQGIS to print `minimumValue`, `maximumValue`, `mean`, `sumOfSquares` in the console.
-2. Reclassify the raster into three classes:
-    - class 1: -5 … 0
-    - class 2: 0 … 2000
-    - class 3: 2000 … 3500
-
-    Result: `srtm_45_04_reclassified.tif`.
-3. Build a histogram of the same raster with PyQGIS.
+1. From the raster tile `N42E042`, build contour lines with a 100 m interval. Save them as `contours_100.shp`.
+2. Build a histogram of the same raster with 15 bins.
+3. From the extent (frame) of the same raster, build a polygon layer with geometry. Save it as `N42E042_extent.shp`.
 
 ??? success "Solution 1.1"
     ```python
-    dem = base + '/Raster/srtm_45_04.tif'
-    rl = iface.addRasterLayer(dem, 'srtm_45_04')
-    st = rl.dataProvider().bandStatistics(1, QgsRasterBandStats.All)
-    print('minimumValue:', st.minimumValue)
-    print('maximumValue:', st.maximumValue)
-    print('mean:', st.mean)
-    print('sumOfSquares:', st.sumOfSquares)
+    dem = base + '/Raster/N42E042.hgt'
+
+    processing.run('gdal:contour', {
+        'INPUT': dem, 'BAND': 1,
+        'INTERVAL': 100,           # contour interval in metres
+        'FIELD_NAME': 'ELEV',      # attribute that stores the elevation
+        'CREATE_3D': False, 'IGNORE_NODATA': False,
+        'NODATA': None, 'OFFSET': 0, 'EXTRA': '',
+        'OUTPUT': base + '/shp/contours_100.shp'})
     ```
 
 ??? success "Solution 1.2"
     ```python
-    processing.run('native:reclassifybytable', {
-        'INPUT_RASTER': rl, 'RASTER_BAND': 1,
-        'TABLE': [-5, 0, 1,
-                   0, 2000, 2,
-                   2000, 3500, 3],
-        'NO_DATA': -9999, 'RANGE_BOUNDARIES': 0, 'NODATA_FOR_MISSING': True,
-        'DATA_TYPE': 5,
-        'OUTPUT': base + '/Raster/srtm_45_04_reclassified.tif'})
-    ```
-
-??? success "Solution 1.3"
-    ```python
     import matplotlib.pyplot as plt
-    bins = 50
+
+    rl = QgsRasterLayer(dem, 'N42E042')
+    st = rl.dataProvider().bandStatistics(1, QgsRasterBandStats.All)
+    bins = 15
     h = rl.dataProvider().histogram(1, bins, st.minimumValue, st.maximumValue)
+
     step = (st.maximumValue - st.minimumValue) / bins
     xs = [st.minimumValue + i * step for i in range(bins)]
     plt.bar(xs, h.histogramVector, width=step, align='edge')
     plt.xlabel('Elevation (m)'); plt.ylabel('Pixels')
-    plt.savefig(base + '/Raster/histogram.png')
+    plt.savefig(base + '/Raster/histogram_15.png')
     plt.show()
+    ```
+
+??? success "Solution 1.3"
+    ```python
+    processing.run('native:polygonfromlayerextent', {
+        'INPUT': dem,
+        'ROUND_TO': 0,             # 0: exact extent, no rounding
+        'OUTPUT': base + '/shp/N42E042_extent.shp'})
     ```
 
 ---
 
-## Part 2
+## Part 2 (folder: `part_2`)
 
-1. Use PyQGIS to extract contour lines from `srtm_45_04` at a 200 m interval.
-2. Load `geo_regions.shp` from the `\shp` folder. Clip the raster with the Samegrelo-Zemo Svaneti region, build a histogram of the clipped raster and name the result `Samegrelo_z_s.tif`.
-3. Print the number of rows and columns of `Samegrelo_z_s.tif` in the console.
+1. From the raster tile `N42E042`, build contour lines with a 100 m interval.
+2. From the same contour lines, run a TIN interpolation (the raster separately, the vector layer separately).
+3. Build a histogram of the same raster with 15 bins.
 
 ??? success "Solution 2.1"
+    The same code as in Solution 1.1, with the output saved in the `part_2` folder.
+
+??? success "Solution 2.2"
     ```python
-    processing.run('gdal:contour', {
-        'INPUT': dem, 'BAND': 1, 'INTERVAL': 200, 'FIELD_NAME': 'ELEV',
-        'OUTPUT': base + '/shp/contours_200.shp'})
+    # 1) Simplify the contours. The 100 m contours of the whole tile have
+    #    about 1.5 million vertices, which is too much for the TIN algorithm.
+    processing.run('native:simplifygeometries', {
+        'INPUT': base + '/shp/contours_100.shp',
+        'METHOD': 0,               # distance (Douglas-Peucker)
+        'TOLERANCE': 0.002,        # degrees, about 200 m
+        'OUTPUT': base + '/shp/contours_100_simpl.shp'})
+
+    # 2) TIN interpolation
+    lyr = QgsVectorLayer(base + '/shp/contours_100_simpl.shp', 'c', 'ogr')
+    idx = lyr.fields().indexOf('ELEV')
+    ext = QgsRasterLayer(dem, 'N42E042').extent()
+
+    processing.run('qgis:tininterpolation', {
+        # layer :: ~ :: 0 (features) :: ~ :: field index :: ~ :: 1 (value)
+        'INTERPOLATION_DATA': f"{lyr.source()}::~::0::~::{idx}::~::1",
+        'METHOD': 0,               # 0: linear, 1: Clough-Toucher
+        'EXTENT': f"{ext.xMinimum()},{ext.xMaximum()},{ext.yMinimum()},{ext.yMaximum()} [EPSG:4326]",
+        'PIXEL_SIZE': 0.003,       # degrees, about 300 m
+        'OUTPUT': base + '/Raster/tin_interp.tif',            # raster
+        'TRIANGULATION': base + '/shp/tin_triangulation.shp'  # vector (triangle edges)
+    })
     ```
+    > Do not interpolate the full-resolution contours with a fine pixel size: the process takes very long, the triangulation file grows to hundreds of megabytes and QGIS may crash. Simplifying the lines and using a coarser pixel keeps the run to a few seconds. The `tin_triangulation.shp` output is about 50 MB.
 
-??? success "Solution 2.2 – 2.3"
-    ```python
-    regions = QgsVectorLayer(base + '/shp/geo_regions.shp', 'geo_regions', 'ogr')
-    mask = processing.run('native:extractbyexpression', {
-        'INPUT': regions,
-        'EXPRESSION': '"name_en" = \'Samegrelo-Zemo Svaneti\'',  # check in the table
-        'OUTPUT': 'memory:'})['OUTPUT']
-
-    out = base + '/Raster/Samegrelo_z_s.tif'
-    processing.run('gdal:cliprasterbymasklayer', {
-        'INPUT': dem, 'MASK': mask, 'CROP_TO_CUTLINE': True,
-        'NODATA': -9999, 'OUTPUT': out})
-
-    clip = QgsRasterLayer(out, 'Samegrelo_z_s')
-    print('rows:', clip.height(), 'columns:', clip.width())
-    ```
-    For the histogram, use the same code as in Solution 1.3, with `clip` instead of `rl`.
+??? success "Solution 2.3"
+    The same code as in Solution 1.2, with the output saved in the `part_2` folder.
