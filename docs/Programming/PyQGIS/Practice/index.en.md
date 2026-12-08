@@ -8,7 +8,7 @@ This section collects practical assignments for students. Every operation must b
 | 2 | [Assignment 2](task_02.md) | Attribute and spatial selection, deleting, clipping, DMS → decimal, lengths (ellipsoid/UTM) |
 | 3 | [Assignment 3](task_03.md) | Attribute selection and export, merging layers, deleting, lat/long and X/Y (UTM), export to a table |
 | 4 | [Assignment 4](task_04.md) | Merging rasters, clipping by a boundary, reprojection to UTM, slope, aspect, hillshade |
-| 5 | [Assignment 5](task_05.md) | Raster statistics, reclassification, histogram, contour lines |
+| 5 | [Assignment 5](task_05.md) | Contour lines, histogram, polygon from raster extent, TIN interpolation |
 
 ---
 
@@ -29,7 +29,7 @@ The data for the assignments is in the folder
 [`sample_data/practice`](https://github.com/ezdanapak/GIS_OS_Doc/tree/main/docs/Programming/PyQGIS/sample_data/practice).
 Each assignment page lists the files it needs.
 
-The elevation model [`srtm_45_04.tif`](https://github.com/GIS-Edu-Georgia/GIS_OS_Doc/releases/download/pyqgis-data-v1/srtm_45_04.tif) (24 MB) is downloaded separately from a GitHub Release. The other files are in the `osm/` and `task_04/` folders.
+The SRTM elevation tiles for assignments 4 and 5 are downloaded separately from a GitHub Release: [`SRTM_N42E042_N42E043.7z`](https://github.com/GIS-Edu-Georgia/GIS_OS_Doc/releases/download/srtm-data-v1/SRTM_N42E042_N42E043.7z) (18 MB, requires 7-Zip).
 
 The OpenStreetMap layers (Georgia, 8 shapefiles) are in one archive: [`OSM_shp_PyQGIS.zip`](https://github.com/GIS-Edu-Georgia/GIS_OS_Doc/releases/download/osm-data-v1/OSM_shp_PyQGIS.zip) (8 MB; including `gis_osm_roads_free_Batumi`). Data © OpenStreetMap contributors (ODbL).
 

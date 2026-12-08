@@ -8,7 +8,7 @@
 | 2 | [დავალება 2](task_02.md) | ატრიბუტული და სივრცითი მონიშვნა, წაშლა, მოჭრა, DMS → ათწილადი, სიგრძეები (ელიფსოიდი/UTM) |
 | 3 | [დავალება 3](task_03.md) | ატრიბუტული მონიშვნა და ექსპორტი, შრეების გაერთიანება, წაშლა, lat/long და X/Y (UTM), ექსპორტი ცხრილში |
 | 4 | [დავალება 4](task_04.md) | რასტრების გაერთიანება, მოჭრა საზღვრით, UTM-ში გადაყვანა, დახრილობა, ექსპოზიცია, რელიეფის ჩრდილი |
-| 5 | [დავალება 5](task_05.md) | რასტრის სტატისტიკა, რეკლასიფიკაცია, ჰისტოგრამა, იზოხაზები |
+| 5 | [დავალება 5](task_05.md) | იზოჰიფსები, ჰისტოგრამა, ჩარჩოდან პოლიგონი, TIN ინტერპოლაცია |
 
 ---
 
@@ -29,7 +29,7 @@
 [`sample_data/practice`](https://github.com/ezdanapak/GIS_OS_Doc/tree/main/docs/Programming/PyQGIS/sample_data/practice).
 თითოეული დავალების გვერდზე მითითებულია საჭირო ფაილები.
 
-რელიეფის მოდელი [`srtm_45_04.tif`](https://github.com/GIS-Edu-Georgia/GIS_OS_Doc/releases/download/pyqgis-data-v1/srtm_45_04.tif) (24 MB) ცალკე, GitHub Release-იდან ჩამოიტვირთება. დანარჩენი ფაილები `osm/` და `task_04/` საქაღალდეებშია.
+SRTM რელიეფის ფილები მე-4 და მე-5 დავალებისთვის ცალკე, GitHub Release-იდან ჩამოიტვირთება: [`SRTM_N42E042_N42E043.7z`](https://github.com/GIS-Edu-Georgia/GIS_OS_Doc/releases/download/srtm-data-v1/SRTM_N42E042_N42E043.7z) (18 MB, საჭიროა 7-Zip).
 
 OpenStreetMap-ის შრეები (საქართველო, 8 shapefile) ერთ არქივადაა: [`OSM_shp_PyQGIS.zip`](https://github.com/GIS-Edu-Georgia/GIS_OS_Doc/releases/download/osm-data-v1/OSM_shp_PyQGIS.zip) (8 MB; მათ შორის `gis_osm_roads_free_Batumi`). მონაცემები © OpenStreetMap contributors (ODbL).
 

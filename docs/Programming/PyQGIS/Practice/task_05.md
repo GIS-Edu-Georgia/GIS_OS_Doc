@@ -1,87 +1,96 @@
 # 📝 დავალება 5
 
-**საჭირო თემები:** [რასტრის სტატისტიკა](../PyQGIS_topics/PyQGIS_Raster_Statistics.md), [რელიეფი](../PyQGIS_topics/PyQGIS_Raster_DEM.md)
+**საჭირო თემები:** [DEM-ის დამუშავება](../PyQGIS_topics/PyQGIS_Raster_DEM.md), [რასტრის სტატისტიკა](../PyQGIS_topics/PyQGIS_Raster_Statistics.md)
 
-**მონაცემები:** `sample_data/practice/task_05/` (`Raster/srtm_45_04.tif`, `shp/geo_regions.shp`)
+**მონაცემები:** SRTM ფილა `N42E042.hgt` (SRTMGL1, 1 რკ. წამი ≈ 30 მ, EPSG:4326).
+
+**ჩამოსატვირთი ფაილები:**
+
+- [`SRTM_N42E042_N42E043.7z`](https://github.com/GIS-Edu-Georgia/GIS_OS_Doc/releases/download/srtm-data-v1/SRTM_N42E042_N42E043.7z): SRTM ფილები (18 MB, ამოარქივების შემდეგ 52 MB; საჭიროა [7-Zip](https://www.7-zip.org/)). ამ დავალებისთვის გჭირდებათ მხოლოდ `N42E042.hgt`.
 
 ---
 
-## ნაწილი 1
+## ნაწილი 1 (საქაღალდე: `part_1`)
 
-1. ჩატვირთეთ რასტრი `srtm_45_04` და PyQGIS-ით კონსოლში დაბეჭდეთ `minimumValue`, `maximumValue`, `mean`, `sumOfSquares`.
-2. რასტრი გადააკლასიფიცირეთ სამ კლასად:
-    - კლასი 1: -5 … 0
-    - კლასი 2: 0 … 2000
-    - კლასი 3: 2000 … 3500
-
-    შედეგი: `srtm_45_04_reclassified.tif`.
-3. ააგეთ ამავე რასტრის ჰისტოგრამა PyQGIS-ით.
+1. `N42E042` რასტრული ფილიდან ააგეთ იზოჰიფსები 100 მეტრიანი ინტერვალით. შეინახეთ `contours_100.shp`.
+2. ააგეთ ამავე რასტრზე ჰისტოგრამა 15 BINS-ით.
+3. ამავე რასტრის ჩარჩოდან ააგეთ გეომეტრიით პოლიგონალური შრე. შეინახეთ `N42E042_extent.shp`.
 
 ??? success "ამოხსნა 1.1"
     ```python
-    dem = base + '/Raster/srtm_45_04.tif'
-    rl = iface.addRasterLayer(dem, 'srtm_45_04')
-    st = rl.dataProvider().bandStatistics(1, QgsRasterBandStats.All)
-    print('minimumValue:', st.minimumValue)
-    print('maximumValue:', st.maximumValue)
-    print('mean:', st.mean)
-    print('sumOfSquares:', st.sumOfSquares)
+    dem = base + '/Raster/N42E042.hgt'
+
+    processing.run('gdal:contour', {
+        'INPUT': dem, 'BAND': 1,
+        'INTERVAL': 100,           # იზოჰიფსების ინტერვალი მეტრებში
+        'FIELD_NAME': 'ELEV',      # ველი, რომელშიც სიმაღლე ინახება
+        'CREATE_3D': False, 'IGNORE_NODATA': False,
+        'NODATA': None, 'OFFSET': 0, 'EXTRA': '',
+        'OUTPUT': base + '/shp/contours_100.shp'})
     ```
 
 ??? success "ამოხსნა 1.2"
     ```python
-    processing.run('native:reclassifybytable', {
-        'INPUT_RASTER': rl, 'RASTER_BAND': 1,
-        'TABLE': [-5, 0, 1,
-                   0, 2000, 2,
-                   2000, 3500, 3],
-        'NO_DATA': -9999, 'RANGE_BOUNDARIES': 0, 'NODATA_FOR_MISSING': True,
-        'DATA_TYPE': 5,
-        'OUTPUT': base + '/Raster/srtm_45_04_reclassified.tif'})
+    import matplotlib.pyplot as plt
+
+    rl = QgsRasterLayer(dem, 'N42E042')
+    st = rl.dataProvider().bandStatistics(1, QgsRasterBandStats.All)
+    bins = 15
+    h = rl.dataProvider().histogram(1, bins, st.minimumValue, st.maximumValue)
+
+    step = (st.maximumValue - st.minimumValue) / bins
+    xs = [st.minimumValue + i * step for i in range(bins)]
+    plt.bar(xs, h.histogramVector, width=step, align='edge')
+    plt.xlabel('სიმაღლე (მ)'); plt.ylabel('პიქსელები')
+    plt.savefig(base + '/Raster/histogram_15.png')
+    plt.show()
     ```
 
 ??? success "ამოხსნა 1.3"
     ```python
-    import matplotlib.pyplot as plt
-    bins = 50
-    h = rl.dataProvider().histogram(1, bins, st.minimumValue, st.maximumValue)
-    step = (st.maximumValue - st.minimumValue) / bins
-    xs = [st.minimumValue + i * step for i in range(bins)]
-    plt.bar(xs, h.histogramVector, width=step, align='edge')
-    plt.xlabel('Elevation (m)'); plt.ylabel('Pixels')
-    plt.savefig(base + '/Raster/histogram.png')
-    plt.show()
+    processing.run('native:polygonfromlayerextent', {
+        'INPUT': dem,
+        'ROUND_TO': 0,             # 0: ზუსტი ჩარჩო, დამრგვალების გარეშე
+        'OUTPUT': base + '/shp/N42E042_extent.shp'})
     ```
 
 ---
 
-## ნაწილი 2
+## ნაწილი 2 (საქაღალდე: `part_2`)
 
-1. `srtm_45_04`-დან PyQGIS-ით ამოიღეთ იზოჰიფსები (კონტურები) 200 მ ინტერვალით.
-2. `\shp` საქაღალდიდან ჩატვირთეთ `geo_regions.shp`. რასტრი მოჭერით სამეგრელო-ზემო სვანეთის რეგიონით, ააგეთ მოჭრილი რასტრის ჰისტოგრამა და შედეგს დაარქვით `Samegrelo_z_s.tif`.
-3. კონსოლში დაბეჭდეთ `Samegrelo_z_s.tif`-ის სტრიქონებისა და სვეტების რაოდენობა.
+1. `N42E042` რასტრული ფილიდან ააგეთ იზოჰიფსები 100 მეტრიანი ინტერვალით.
+2. ამავე იზოჰიფსებიდან მოახდინეთ TIN მოდელის ინტერპოლაცია (რასტრი ცალკე, ვექტორული შრე ცალკე).
+3. ააგეთ ამავე რასტრზე ჰისტოგრამა 15 BINS-ით.
 
 ??? success "ამოხსნა 2.1"
+    იგივე კოდი, რაც ამოხსნა 1.1-ში, შედეგი შეინახეთ `part_2` საქაღალდეში.
+
+??? success "ამოხსნა 2.2"
     ```python
-    processing.run('gdal:contour', {
-        'INPUT': dem, 'BAND': 1, 'INTERVAL': 200, 'FIELD_NAME': 'ELEV',
-        'OUTPUT': base + '/shp/contours_200.shp'})
+    # 1) გაამარტივეთ იზოჰიფსები. მთლიანი ფილის 100 მ იზოჰიფსებს
+    #    დაახლოებით 1,5 მლნ წვერო აქვს; TIN ალგორითმისთვის ეს ძალიან ბევრია.
+    processing.run('native:simplifygeometries', {
+        'INPUT': base + '/shp/contours_100.shp',
+        'METHOD': 0,               # მანძილი (Douglas-Peucker)
+        'TOLERANCE': 0.002,        # გრადუსი, დაახლოებით 200 მ
+        'OUTPUT': base + '/shp/contours_100_simpl.shp'})
+
+    # 2) TIN ინტერპოლაცია
+    lyr = QgsVectorLayer(base + '/shp/contours_100_simpl.shp', 'c', 'ogr')
+    idx = lyr.fields().indexOf('ELEV')
+    ext = QgsRasterLayer(dem, 'N42E042').extent()
+
+    processing.run('qgis:tininterpolation', {
+        # layer :: ~ :: 0 (ობიექტები) :: ~ :: ველის ინდექსი :: ~ :: 1 (მნიშვნელობა)
+        'INTERPOLATION_DATA': f"{lyr.source()}::~::0::~::{idx}::~::1",
+        'METHOD': 0,               # 0: წრფივი, 1: Clough-Toucher
+        'EXTENT': f"{ext.xMinimum()},{ext.xMaximum()},{ext.yMinimum()},{ext.yMaximum()} [EPSG:4326]",
+        'PIXEL_SIZE': 0.003,       # გრადუსი, დაახლოებით 300 მ
+        'OUTPUT': base + '/Raster/tin_interp.tif',            # რასტრი
+        'TRIANGULATION': base + '/shp/tin_triangulation.shp'  # ვექტორი (სამკუთხედების გვერდები)
+    })
     ```
+    > ნუ მოახდენთ სრული სიზუსტის იზოჰიფსების ინტერპოლაციას წვრილი პიქსელით: პროცესი ძალიან დიდხანს გრძელდება, ტრიანგულაციის ფაილი ასობით მეგაბაიტამდე იზრდება და QGIS-მა შეიძლება გაჩერდეს. ხაზების გამარტივებით და უფრო მსხვილი პიქსელით გაშვება რამდენიმე წამში სრულდება. `tin_triangulation.shp` დაახლოებით 50 MB-ია.
 
-??? success "ამოხსნა 2.2 – 2.3"
-    ```python
-    regions = QgsVectorLayer(base + '/shp/geo_regions.shp', 'geo_regions', 'ogr')
-    mask = processing.run('native:extractbyexpression', {
-        'INPUT': regions,
-        'EXPRESSION': '"name_en" = \'Samegrelo-Zemo Svaneti\'',  # შეამოწმეთ ცხრილში
-        'OUTPUT': 'memory:'})['OUTPUT']
-
-    out = base + '/Raster/Samegrelo_z_s.tif'
-    processing.run('gdal:cliprasterbymasklayer', {
-        'INPUT': dem, 'MASK': mask, 'CROP_TO_CUTLINE': True,
-        'NODATA': -9999, 'OUTPUT': out})
-
-    clip = QgsRasterLayer(out, 'Samegrelo_z_s')
-    print('rows:', clip.height(), 'columns:', clip.width())
-    ```
-    ჰისტოგრამისთვის გამოიყენეთ იგივე კოდი, რაც ამოხსნა 1.3-ში, `rl`-ის ნაცვლად `clip`-ით.
+??? success "ამოხსნა 2.3"
+    იგივე კოდი, რაც ამოხსნა 1.2-ში, შედეგი შეინახეთ `part_2` საქაღალდეში.
