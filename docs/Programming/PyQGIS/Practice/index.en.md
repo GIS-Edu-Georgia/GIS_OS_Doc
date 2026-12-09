@@ -9,6 +9,7 @@ This section collects practical assignments for students. Every operation must b
 | 3 | [Assignment 3](task_03.md) | Attribute selection and export, merging layers, deleting, lat/long and X/Y (UTM), export to a table |
 | 4 | [Assignment 4](task_04.md) | Merging rasters, clipping by a boundary, reprojection to UTM, slope, aspect, hillshade |
 | 5 | [Assignment 5](task_05.md) | Contour lines, histogram, polygon from raster extent, TIN interpolation |
+| 6 | [Assignment 6](task_06.md) | Min/max to a text file, pixel value, UTM, volume, clipping, colour palette |
 
 ---
 
