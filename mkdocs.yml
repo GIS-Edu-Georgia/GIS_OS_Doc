@@ -353,6 +353,7 @@ plugins:
             "თარიღები": "Dates"
             "გამოყენება": "Usage"
             "წიგნები": "Books"
+            "მეტამონაცემები": "Metadata"
   - mkdocs-jupyter:
       execute: false
       include_source: true
@@ -902,6 +903,7 @@ nav:
     - თარიღები: Extra/Date.md
     - გამოყენება: Extra/OSuse.md
     - წიგნები: Extra/Books.md
+    - მეტამონაცემები: Extra/Metadata.md
 
                 
             
