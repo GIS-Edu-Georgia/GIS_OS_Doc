@@ -21,15 +21,18 @@
     {% set nb_en = i18n_page_locale is defined and i18n_page_locale == 'en' %}
     <div class="nb-launch-buttons">
 
+      {# pyqgis_* notebooks open in Binder (QGIS is installed there), the others in Colab #}
+      {% if 'pyqgis_' not in nb_path %}
       <a href="https://colab.research.google.com/github/GIS-Edu-Georgia/GIS_OS_Doc/blob/main/docs/{{ nb_path }}"
          target="_blank" rel="noopener" title="{{ 'Open in Google Colab' if nb_en else 'Google Colab-ში გახსნა' }}">
         <img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab" />
       </a>
-
-      <a href="https://mybinder.org/v2/gh/GIS-Edu-Georgia/GIS_OS_Doc/main?filepath=docs/{{ nb_path }}"
+      {% else %}
+      <a href="https://mybinder.org/v2/gh/GIS-Edu-Georgia/GIS_OS_Doc/main?urlpath=lab/tree/docs/{{ nb_path }}"
          target="_blank" rel="noopener" title="{{ 'Open in Binder' if nb_en else 'Binder-ში გახსნა' }}">
         <img src="https://mybinder.org/badge_logo.svg" alt="Open in Binder" />
       </a>
+      {% endif %}
 
       <a href="https://github.com/GIS-Edu-Georgia/GIS_OS_Doc/blob/main/docs/{{ nb_path }}"
          target="_blank" rel="noopener" class="nb-btn-github" title="{{ 'View on GitHub' if nb_en else 'GitHub-ზე ნახვა' }}">

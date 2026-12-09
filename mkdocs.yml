@@ -695,6 +695,8 @@ nav:
             - დავალება 5: Programming/PyQGIS/Practice/task_05.md
             - დავალება 6: Programming/PyQGIS/Practice/task_06.md
          - Jupyter Notebook: 
+            - PyQGIS ონლაინ: Programming/PyQGIS/PyQGIS_topics/jupyter/index.md
+            - გარემოს შემოწმება: Programming/PyQGIS/PyQGIS_topics/jupyter/pyqgis_binder_test.ipynb
             - მოსახლეობის რაოდენობა: Programming/PyQGIS/PyQGIS_topics/jupyter/population_density_ipyleaflet.ipynb
     - სივრცითი ალგორითმები:
       - შესავალი: Programming/Spatial_algorithms/index.md
