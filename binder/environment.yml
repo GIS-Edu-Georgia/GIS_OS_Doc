@@ -1,0 +1,9 @@
+name: pyqgis-online
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - qgis=3.44
+  - jupyterlab
+  - ipykernel
+  - matplotlib
