@@ -292,6 +292,11 @@ plugins:
             "ფაილური სისტემის იერარქია (FHS)": "Filesystem hierarchy (FHS)"
             "პრაქტიკა: პირველი კვირა": "Practice: first week"
             "პრაქტიკა: ადმინისტრირება": "Practice: administration"
+            "პრაქტიკა: ქსელი": "Practice: networking"
+            "VM-ის ქსელი": "The VM network"
+            "Subnet გამოთვლა": "Subnet calculation"
+            "სერვისი და დიაგნოსტიკა": "Service and troubleshooting"
+            "HTTP და curl": "HTTP and curl"
             "ფაილები და რედაქტორები": "Files and editors"
             "უფლებები და მომხმარებლები": "Permissions and users"
             "პროცესები და systemd": "Processes and systemd"
@@ -808,6 +813,18 @@ nav:
             - 'შეცდომების კატალოგი': Dev_ops/Fundamentals/linux-practice2/errors.md
             - 'დაცვისთვის': Dev_ops/Fundamentals/linux-practice2/defense.md
             - 'თვითშემოწმება': Dev_ops/Fundamentals/linux-practice2/self-check.md
+          - 'პრაქტიკა: ქსელი':
+            - 'მთავარი': Dev_ops/Fundamentals/linux-network/index.md
+            - 'ბრძანებების ცნობარი': Dev_ops/Fundamentals/linux-network/commands.md
+            - 'VM-ის ქსელი': Dev_ops/Fundamentals/linux-network/block-a.md
+            - 'Subnet გამოთვლა': Dev_ops/Fundamentals/linux-network/block-b.md
+            - 'DNS': Dev_ops/Fundamentals/linux-network/block-c.md
+            - 'ping, traceroute, ss': Dev_ops/Fundamentals/linux-network/block-d.md
+            - 'HTTP და curl': Dev_ops/Fundamentals/linux-network/block-e.md
+            - 'სერვისი და დიაგნოსტიკა': Dev_ops/Fundamentals/linux-network/block-f.md
+            - 'შეცდომების კატალოგი': Dev_ops/Fundamentals/linux-network/errors.md
+            - 'დაცვისთვის': Dev_ops/Fundamentals/linux-network/defense.md
+            - 'თვითშემოწმება': Dev_ops/Fundamentals/linux-network/self-check.md
           - 'System Update': Dev_ops/Fundamentals/tasks/task5.md
           - 'User and Permission Management': Dev_ops/Fundamentals/tasks/task6.md
         - 'ქსელი და უსაფრთხოება':
