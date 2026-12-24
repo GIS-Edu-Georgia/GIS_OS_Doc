@@ -237,3 +237,13 @@ test("sql-postgis and nsdi: every question has three distinct bilingual options 
     }
   }
 });
+
+test("direct link: #<subject> opens that subject, an unknown hash stays on home", async () => {
+  const subjects = () => loadSubjects(["gis", "nsdi"].map((n) => path.join(DATA, n + ".js")));
+  const linked = await boot(NEW, subjects(), { href: "http://localhost/Quiz/#nsdi" });
+  assert.strictEqual(byClass(linked.root, "qh-card").length, 16); // 15 chapters + mixed
+  for (const href of ["http://localhost/Quiz/", "http://localhost/Quiz/#nope"]) {
+    const home = await boot(NEW, subjects(), { href });
+    assert.strictEqual(byClass(home.root, "qh-card").length, 2, href);
+  }
+});

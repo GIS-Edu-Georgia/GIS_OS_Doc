@@ -298,6 +298,9 @@
       .map(function (n) { return loadScript(base + n + ".js"); }))
       .then(function () {
         SUBJECTS = names.map(function (n) { return subj0(n); }).filter(Boolean);
+        // direct link to a subject: Quiz/#<subject id>
+        var wanted = String(location.href || "").split("#")[1];
+        if (wanted && subj(wanted)) view = { v: "subject", sid: wanted };
         render();
       })
       .catch(function () { root.replaceChildren(el("p", {}, I18N[S.lang].loadErr)); });
