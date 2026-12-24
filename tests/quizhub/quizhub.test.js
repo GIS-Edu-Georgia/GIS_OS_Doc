@@ -171,7 +171,8 @@ function subjectsAttr(mdFile) {
 test("Quiz hub: original subjects unchanged and first; every referenced data file exists", () => {
   const hub = subjectsAttr(path.join(ROOT, "docs", "Quiz", "index.md"));
   assert.deepStrictEqual(hub.slice(0, 3), ["gis", "pyqgis", "cpp"]);
-  assert.deepStrictEqual(hub.slice(3), DEVOPS_IDS.map((n) => "devops-" + n));
+  assert.deepStrictEqual(hub.slice(3, 5), ["sql-postgis", "nsdi"]);
+  assert.deepStrictEqual(hub.slice(5), DEVOPS_IDS.map((n) => "devops-" + n));
   assert.strictEqual(new Set(hub).size, hub.length, "no duplicate subject ids");
   for (const id of hub) assert.ok(fs.existsSync(path.join(DATA, id + ".js")), "missing data file for " + id);
   // the id declared inside each file matches its file name
@@ -223,4 +224,16 @@ test("Quiz hub: English pages start in English even when Georgian was saved; Geo
   assert.strictEqual(chip(ka), "KA → EN", "Georgian page, saved ka -> Georgian");
   const kaEn = await boot(NEW, subjects, { storage: { "gisosdoc:quizhub:v1": JSON.stringify({ lang: "en" }) } });
   assert.strictEqual(chip(kaEn), "EN → KA", "Georgian page, saved en -> English (unchanged behaviour)");
+});
+
+test("sql-postgis and nsdi: every question has three distinct bilingual options and an explanation", () => {
+  for (const s of loadSubjects(["sql-postgis", "nsdi"].map((n) => path.join(DATA, n + ".js")))) {
+    for (const q of s.quizzes) {
+      for (const [ka, en, opts, a, why] of q.questions) {
+        assert.ok(ka && en && why.ka && why.en, s.id + " " + q.id + " " + ka);
+        assert.strictEqual(new Set(opts).size, 3, ka);
+        assert.ok(a >= 0 && a < 3, ka);
+      }
+    }
+  }
 });
