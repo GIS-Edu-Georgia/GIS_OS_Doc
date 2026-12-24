@@ -10,3 +10,6 @@
 !!! tip "How do I add a new subject?"
     1. Create `docs/Quiz/data/<subject>.js` (see `gis.js` as an example).
     2. Add the file name to the `data-subjects` attribute on this page (and on the Georgian `index.md`).
+
+!!! tip "Direct link to a subject"
+    Add the subject name to the address, for example `Quiz/#nsdi`.
