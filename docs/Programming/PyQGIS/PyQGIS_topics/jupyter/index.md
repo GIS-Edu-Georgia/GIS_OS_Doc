@@ -19,3 +19,4 @@
 - [PyQGIS გარემოს შემოწმება](pyqgis_binder_test.ipynb): ბუფერი, CRS-ის გარდაქმნა, ფენა მეხსიერებაში, Processing.
 - [მოსახლეობის სიმჭიდროვე (ipyleaflet)](population_density_ipyleaflet.ipynb)
 - [ბუფერი, Dissolve და ამოჭრა (PyQGIS + ipyleaflet)](buffer_dissolve_clip_ipyleaflet.ipynb): საქსტატის 2024 წლის აღწერა და OSM მონაცემები.
+- [ობიექტების გაერთიანება (PyQGIS + Folium)](merge_features_folium.ipynb): დაშლილი გზებისა და მდინარეების შეკვრა, რეგიონების აგება.
