@@ -114,13 +114,15 @@ md(r'''
 
 | შრე | შინაარსი | წყარო |
 |---|---|---|
-| `municipalities` | 64 მუნიციპალიტეტი (თბილისი ერთ ერთეულად) | OpenStreetMap |
+| `municipalities` | 64 მუნიციპალიტეტი, რომლებზეც საქსტატის მონაცემია (თბილისი ერთ ერთეულად) | OpenStreetMap |
+| `regions` | საქართველოს რეგიონები სრული ტერიტორიით, აფხაზეთის ჩათვლით | OpenStreetMap |
+| `no_data` | ტერიტორია, რომელზეც საქსტატის მონაცემი არ არის (რუკაზე ნაცრისფერი) | OpenStreetMap |
 | `roads` | `motorway`, `trunk`, `primary` გზები | OpenStreetMap |
 | `rivers` | მდინარეები (`waterway=river`) | OpenStreetMap |
 | `hospitals` | საავადმყოფოები | OpenStreetMap |
 | `geostat_population_2024.csv` | მოსახლეობა: სულ, ქალაქი, სოფელი | საქსტატი, 2024 წლის აღწერა |
 
-საქსტატის მონაცემები **არ მოიცავს ოკუპირებულ ტერიტორიებს**, ამიტომ რუკაზეც მხოლოდ ეს 64 ერთეულია.
+საქსტატის აღწერა **ოკუპირებულ ტერიტორიებს** (აფხაზეთი და შიდა ქართლის ნაწილი) ვერ მოიცავს. ეს ტერიტორიები საქართველოს ნაწილია და რუკაზე ჩანს, მაგრამ აღნიშნულია, რომ მონაცემი არ არის.
 © OpenStreetMap contributors (ODbL).
 ''')
 
@@ -140,10 +142,10 @@ def load(name):
     assert layer.isValid(), name
     return layer
 
-municipalities, roads, rivers, hospitals = [load(n) for n in
-    ('municipalities', 'roads', 'rivers', 'hospitals')]
+municipalities, regions, no_data, roads, rivers, hospitals = [load(n) for n in
+    ('municipalities', 'regions', 'no_data', 'roads', 'rivers', 'hospitals')]
 
-for layer in (municipalities, roads, rivers, hospitals):
+for layer in (municipalities, regions, roads, rivers, hospitals):
     print(f'{layer.name():15} {layer.featureCount():5}  {layer.crs().authid()}')
 ''')
 
@@ -167,11 +169,13 @@ def to_utm(layer):
 
 mun = run('native:fixgeometries', INPUT=to_utm(municipalities))
 roads_m, rivers_m, hosp_m = to_utm(roads), to_utm(rivers), to_utm(hospitals)
+regions_m = run('native:fixgeometries', INPUT=to_utm(regions))
 
 def total_km2(layer):
     return sum(f.geometry().area() for f in layer.getFeatures()) / 1e6
 
-print(f'საერთო ფართობი: {total_km2(mun):,.0f} კმ²')
+print(f'ქვეყნის ფართობი         : {total_km2(regions_m):,.0f} კმ²')
+print(f'საიდანაც მონაცემი გვაქვს: {total_km2(mun):,.0f} კმ²')
 ''')
 
 md(r'''
@@ -275,6 +279,9 @@ def choropleth(m, layer, field, breaks, title, unit=''):
     def color(value):
         return PALETTE[sum(value >= b for b in breaks)]
 
+    # ტერიტორია მონაცემის გარეშე: ნაცრისფერი, რომ რუკა სრული იყოს
+    m.add(L.GeoJSON(data=to_geojson(no_data, ('name',), tolerance=300), name='მონაცემი არ არის',
+                    style={'color': 'white', 'weight': 1, 'fillColor': '#bdbdbd', 'fillOpacity': 0.8}))
     data = to_geojson(layer, ('name', field), tolerance=300)
     geo = L.GeoJSON(data=data, name=title,
                     style={'color': 'white', 'weight': 1, 'fillOpacity': 0.8},
@@ -293,7 +300,7 @@ def choropleth(m, layer, field, breaks, title, unit=''):
     # LegendControl-ის ნაცვლად საკუთარი HTML: კლასების რიგი ყველგან შენარჩუნდება
     rows = ''.join(f'<div><span style="display:inline-block;width:14px;height:14px;'
                    f'background:{c};margin-right:6px"></span>{t}</div>'
-                   for t, c in zip(labels, PALETTE))
+                   for t, c in zip(labels + ['მონაცემი არ არის'], PALETTE + ['#bdbdbd']))
     legend = HTML(f'<div style="padding:4px 8px"><b>{title}</b>{rows}</div>')
     m.add(L.WidgetControl(widget=legend, position='bottomright'))
 
@@ -395,11 +402,11 @@ md(r'''
 
 ## 3. ამოჭრა: Clip და intersection
 
-ბუფერი საზღვარს გარეთაც გადის. **Clip** მხოლოდ ნიღბის შიგნით მოხვედრილ ნაწილს ტოვებს. ნიღაბი აქ ყველა მუნიციპალიტეტის ერთობლიობაა.
+ბუფერი საზღვარს გარეთაც გადის. **Clip** მხოლოდ ნიღბის შიგნით მოხვედრილ ნაწილს ტოვებს. ნიღაბი აქ ყველა რეგიონის ერთობლიობაა, ანუ მთელი ქვეყანა.
 ''')
 
 code(r'''
-country = run('native:dissolve', INPUT=mun, FIELD=[])
+country = run('native:dissolve', INPUT=regions_m, FIELD=[])
 zone = run('native:clip', INPUT=merged, OVERLAY=country)
 
 print(f'ბუფერი საზღვრამდე : {total_km2(merged):8,.0f} კმ²')

@@ -32,7 +32,7 @@ flowchart TD
 | შრე | გეომეტრია | ობიექტები | მთავარი ველები | დაფარვა |
 |-----|-----------|-----------|----------------|---------|
 | `places` | წერტილი | 5104 | `fclass`, `population`, `name` | საქართველო |
-| `admin` | პოლიგონი | 89 | `fclass` (`admin_level4` – რეგიონი, `admin_level6` – მუნიციპალიტეტი), `name` | საქართველო |
+| `admin` | პოლიგონი | 75 | `fclass` (`admin_level4` – რეგიონი, `admin_level6` – მუნიციპალიტეტი), `name` | საქართველო |
 | `pois` | წერტილი | 7478 | `fclass` (cafe, pharmacy, hotel...), `name` | ბათუმი |
 | `roads` | ხაზი | 11739 | `fclass`, `name`, `maxspeed`, `oneway`, `bridge`, `tunnel` | ბათუმი |
 | `buildings` | პოლიგონი | 3877 | `type`, `name` | ბათუმის ცენტრი |
@@ -576,7 +576,7 @@ counted = processing.run('native:countpointsinpolygon', {
 for f in sorted(counted.getFeatures(), key=lambda f: -f['n_places']):
     print(f['name'], int(f['n_places']))
 project.addMapLayer(counted)
-# აფხაზეთი 658, იმერეთი 574, სამეგრელო-ზემო სვანეთი 568, ... თბილისი 13
+# შიდა ქართლი 750, აფხაზეთი 658, მცხეთა-მთიანეთი 595, ... თბილისი 13
 ```
 
 ინტერფეისში: **Vector → Analysis Tools → Count Points in Polygon**. ჯამის, საშუალოს და სხვა სტატისტიკისთვის გამოიყენეთ **Join attributes by location (summary)**:
@@ -648,7 +648,7 @@ assert virtual.isValid(), virtual.dataProvider().error().message()
 
 for f in virtual.getFeatures():
     print(f['region'], f['settlements'], f['population'])
-# იმერეთი 518 510387, სამეგრელო-ზემო სვანეთი 419 303027, ...
+# იმერეთი 518 510387, შიდა ქართლი 462 299033, ...
 ```
 
 !!! warning "ჯამი OSM-ის `population`-ზე"
@@ -866,7 +866,7 @@ project.write(gpkg.replace('topic03_osm.gpkg', 'topic03.qgz'))
         print(f['name'])
     admin.removeSelection()
     ```
-    **შედეგი:** 4 – ხელვაჩაურის მუნიციპალიტეტი და სამი ერთეული ოკუპირებულ ტერიტორიებზე, რომლებიც OSM-ში ადგილობრივი ენებითაა დასახელებული.
+    **შედეგი:** 1 – ხელვაჩაურის მუნიციპალიტეტი.
 
 **5.** რამდენი სასტუმრო (`hotel`) მდებარეობს ცენტრის შენობების შიგნით?
 

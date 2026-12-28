@@ -11,6 +11,8 @@ from qgis.core import (QgsApplication, QgsCoordinateTransformContext, QgsFeature
                        QgsFeatureRequest, QgsGeometry, QgsRectangle, QgsVectorFileWriter,
                        QgsVectorLayer)
 
+from georgia_regions import full_regions
+
 src = sys.argv[1]
 out = os.path.join(os.path.dirname(__file__), '..', 'docs', 'Programming', 'PyQGIS',
                    'sample_data', 'topic_03', 'topic03_osm.gpkg')
@@ -57,8 +59,20 @@ if os.path.exists(out):
     os.remove(out)
 
 adm = load('gis_osm_adminareas_a_free_1')
-levels = QgsFeatureRequest().setFilterExpression("\"fclass\" IN ('admin_level4', 'admin_level6')")
-write('admin', adm, adm.getFeatures(levels), ['osm_id', 'fclass', 'name'], simplify=0.0002)
+def admin_features():
+    """რეგიონები სრული ტერიტორიით + საქართველოს მუნიციპალიტეტები."""
+    for name, (osm_id, geom) in full_regions(src).items():
+        f = QgsFeature(adm.fields())
+        f.setGeometry(geom)
+        f['osm_id'], f['fclass'], f['name'] = osm_id, 'admin_level4', name
+        yield f
+    for f in adm.getFeatures(QgsFeatureRequest().setFilterExpression("\"fclass\" = 'admin_level6'")):
+        # საოკუპაციო რეჟიმის „რაიონები“ (არაქართული სახელებით) არ შედის
+        if any('ა' <= ch <= 'ჿ' for ch in f['name'] or ''):
+            yield f
+
+
+write('admin', adm, admin_features(), ['osm_id', 'fclass', 'name'], simplify=0.0002)
 
 places = load('gis_osm_places_free_1')
 write('places', places, places.getFeatures(), ['osm_id', 'fclass', 'population', 'name'])

@@ -19,6 +19,8 @@ from qgis.core import (Qgis, QgsApplication, QgsCoordinateTransformContext, QgsF
                        QgsVectorLayer)
 from qgis.PyQt.QtCore import QMetaType
 
+from georgia_regions import ABKHAZIA, ADJARA, full_regions
+
 src, xlsx = sys.argv[1], sys.argv[2]
 data = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', 'Programming',
                     'PyQGIS', 'sample_data')
@@ -88,8 +90,13 @@ def write(name, kind, fields, records):
 mun = QgsVectorLayer(os.path.join(tmp, 'topic06.gpkg') + '|layername=municipalities', 'm', 'ogr')
 assert mun.isValid()
 records = [(QgsGeometry(f.geometry()), [f['name'], region_by_ka[f['name']]]) for f in mun.getFeatures()]
-country = QgsGeometry.unaryUnion([g for g, _ in records])
 write('municipalities', 'MultiPolygon', ['name', 'region'], records)
+
+# რეგიონები სრული ტერიტორიით; სახელები საქსტატის ცხრილის შესაბამისად
+SHORT = {ABKHAZIA: 'აფხაზეთი', ADJARA: 'აჭარა'}
+full = {SHORT.get(n, n): g.simplify(0.001).makeValid() for n, (_, g) in full_regions(src).items()}
+write('regions', 'MultiPolygon', ['region'], [(QgsGeometry(g), [n]) for n, g in full.items()])
+country = QgsGeometry.unaryUnion(list(full.values()))
 
 # გამარტივებულ საზღვრებს შორის ვიწრო ღრიჭოებია; მცირე ბუფერის გარეშე საზღვრის გასწვრივ
 # მიმავალი გზები და მდინარეები წყვეტილად ამოიჭრებოდა

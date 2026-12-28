@@ -32,7 +32,7 @@ Download [`topic03_osm.zip`](../sample_data/topic_03/topic03_osm.zip) (3 MB) and
 | Layer | Geometry | Features | Main fields | Coverage |
 |-------|----------|----------|-------------|----------|
 | `places` | point | 5104 | `fclass`, `population`, `name` | Georgia |
-| `admin` | polygon | 89 | `fclass` (`admin_level4` – region, `admin_level6` – municipality), `name` | Georgia |
+| `admin` | polygon | 75 | `fclass` (`admin_level4` – region, `admin_level6` – municipality), `name` | Georgia |
 | `pois` | point | 7478 | `fclass` (cafe, pharmacy, hotel...), `name` | Batumi |
 | `roads` | line | 11739 | `fclass`, `name`, `maxspeed`, `oneway`, `bridge`, `tunnel` | Batumi |
 | `buildings` | polygon | 3877 | `type`, `name` | Batumi city centre |
@@ -576,7 +576,7 @@ counted = processing.run('native:countpointsinpolygon', {
 for f in sorted(counted.getFeatures(), key=lambda f: -f['n_places']):
     print(f['name'], int(f['n_places']))
 project.addMapLayer(counted)
-# Abkhazia 658, Imereti 574, Samegrelo-Zemo Svaneti 568, ... Tbilisi 13
+# Shida Kartli 750, Abkhazia 658, Mtskheta-Mtianeti 595, ... Tbilisi 13
 ```
 
 In the interface: **Vector → Analysis Tools → Count Points in Polygon**. For sums, means and other statistics use **Join attributes by location (summary)**:
@@ -648,7 +648,7 @@ assert virtual.isValid(), virtual.dataProvider().error().message()
 
 for f in virtual.getFeatures():
     print(f['region'], f['settlements'], f['population'])
-# Imereti 518 510387, Samegrelo-Zemo Svaneti 419 303027, ...
+# Imereti 518 510387, Shida Kartli 462 299033, ...
 ```
 
 !!! warning "Summing OSM `population`"
@@ -866,7 +866,7 @@ Try on your own first. The solution is in the collapsed block. The code assumes 
         print(f['name'])
     admin.removeSelection()
     ```
-    **Result:** 4 – Khelvachauri municipality and three units in the occupied territories, which OSM names in local languages.
+    **Result:** 1 – Khelvachauri municipality.
 
 **5.** How many hotels (`hotel`) lie inside the city-centre buildings?
 
