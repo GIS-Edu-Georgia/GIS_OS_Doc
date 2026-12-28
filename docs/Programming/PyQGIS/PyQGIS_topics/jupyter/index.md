@@ -20,3 +20,4 @@
 - [მოსახლეობის სიმჭიდროვე (ipyleaflet)](population_density_ipyleaflet.ipynb)
 - [ბუფერი, Dissolve და ამოჭრა (PyQGIS + ipyleaflet)](buffer_dissolve_clip_ipyleaflet.ipynb): საქსტატის 2024 წლის აღწერა და OSM მონაცემები.
 - [ობიექტების გაერთიანება (PyQGIS + Folium)](merge_features_folium.ipynb): დაშლილი გზებისა და მდინარეების შეკვრა, რეგიონების აგება.
+- [მონაცემთა ბაზასთან მუშაობა (PyQGIS + PostGIS)](database_postgis.ipynb): საჭიროებს საკუთარ PostGIS სერვერს, Binder-ში არ ეშვება.
