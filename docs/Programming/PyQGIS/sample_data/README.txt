@@ -27,3 +27,6 @@ geostat_population_2024.csv (საქსტატი, 2024 წლის აღ�
 
 topic_07/topic07_data.zip — მე-7 თემა (ობიექტების გაერთიანება): topic07.gpkg (OSM, ODbL) და
 საქსტატის 2024 წლის მოსახლეობის ცხრილები. აგება: scripts/make_topic07_data.py
+
+topic_09/topic09_data.zip — მე-9 თემა (DEM, დახრილობა, ექსპოზიცია): NASA SRTM 1" (public domain),
+OSM საზღვრები (ODbL) და საქსტატის 2024 წლის მოსახლეობა. აგება: scripts/make_topic09_data.py

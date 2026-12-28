@@ -21,3 +21,4 @@
 - [ბუფერი, Dissolve და ამოჭრა (PyQGIS + ipyleaflet)](buffer_dissolve_clip_ipyleaflet.ipynb): საქსტატის 2024 წლის აღწერა და OSM მონაცემები.
 - [ობიექტების გაერთიანება (PyQGIS + Folium)](merge_features_folium.ipynb): დაშლილი გზებისა და მდინარეების შეკვრა, რეგიონების აგება.
 - [მონაცემთა ბაზასთან მუშაობა (PyQGIS + PostGIS)](database_postgis.ipynb): საჭიროებს საკუთარ PostGIS სერვერს, Binder-ში არ ეშვება.
+- [DEM, დახრილობა და ექსპოზიცია (PyQGIS + leafmap)](dem_slope_aspect_leafmap.ipynb): იზოხაზებიდან DEM, ფერდობების ანალიზი და საქართველოს რელიეფი.

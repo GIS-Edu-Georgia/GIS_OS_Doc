@@ -707,6 +707,7 @@ nav:
             - ბუფერი, Dissolve, ამოჭრა: Programming/PyQGIS/PyQGIS_topics/jupyter/buffer_dissolve_clip_ipyleaflet.ipynb
             - ობიექტების გაერთიანება: Programming/PyQGIS/PyQGIS_topics/jupyter/merge_features_folium.ipynb
             - მონაცემთა ბაზა (PostGIS): Programming/PyQGIS/PyQGIS_topics/jupyter/database_postgis.ipynb
+            - DEM, დახრილობა, ექსპოზიცია: Programming/PyQGIS/PyQGIS_topics/jupyter/dem_slope_aspect_leafmap.ipynb
     - სივრცითი ალგორითმები:
       - შესავალი: Programming/Spatial_algorithms/index.md
       - Quadtree: Programming/Spatial_algorithms/quadtree.md
