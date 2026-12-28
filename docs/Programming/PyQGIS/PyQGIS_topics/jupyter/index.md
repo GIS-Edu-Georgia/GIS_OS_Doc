@@ -37,3 +37,4 @@
 - [მონაცემთა ბაზასთან მუშაობა (PyQGIS + PostGIS)](database_postgis.ipynb): საჭიროებს საკუთარ PostGIS სერვერს, Binder-ში არ ეშვება.
 - [DEM, დახრილობა და ექსპოზიცია (PyQGIS + leafmap)](dem_slope_aspect_leafmap.ipynb): იზოხაზებიდან DEM, ფერდობების ანალიზი და საქართველოს რელიეფი.
 - [რასტრის სტატისტიკა (PyQGIS + geemap)](raster_statistics_geemap.ipynb): ბენდის სტატისტიკა, სიმაღლებრივი სარტყლები, ზონალური სტატისტიკა.
+- [რასტრული კალკულატორი (PyQGIS + Folium)](raster_calculator_folium.ipynb): დახრილობისა და ექსპოზიციის მიხედვით ზონების გამოყოფა.

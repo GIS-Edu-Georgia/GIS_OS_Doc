@@ -1,6 +1,6 @@
 # Jupyter Notebook-ისა და QGIS plugin-ის დაყენება
 
-ამ კურსის notebook-ები იყენებს PyQGIS-ს. ამიტომ Jupyter-ს **QGIS-ის Python** უნდა ხედავდეს: ცალკე დაყენებული, „ჩვეულებრივი“ Python `import qgis`-ზე შეცდომას აბრუნებს.
+აქაური notebook-ების უმეტესობა PyQGIS-ს იყენებს. ამიტომ Jupyter-ს **QGIS-ის Python** უნდა ხედავდეს: ცალკე დაყენებული, „ჩვეულებრივი“ Python `import qgis`-ზე შეცდომას აბრუნებს.
 
 ## რომელი გზა ავირჩიო?
 
@@ -22,7 +22,7 @@ flowchart TD
 | JupyterLab | რუკები და ვიჯეტები სრულად მუშაობს | პაკეტები ცალკე უნდა დაყენდეს |
 
 !!! info "რა შემოწმდა"
-    notebook-ები გაშვებულია **Linux**-ზე (QGIS 3.44, Python 3.12). Windows, macOS, Flatpak და conda ინსტრუქციები ოფიციალურ დოკუმენტაციას ეყრდნობა, მაგრამ ამ კურსის ფარგლებში **არ შემოწმებულა**.
+    notebook-ები გაშვებულია **Linux**-ზე (QGIS 3.44, Python 3.12). Windows, macOS, Flatpak და conda ინსტრუქციები ოფიციალურ დოკუმენტაციას ეყრდნობა, მაგრამ აქ **არ შემოწმებულა**.
 
 ## 1. ჯერ QGIS
 
@@ -124,9 +124,9 @@ print(Qgis.QGIS_VERSION)
 3. თუ სიაში არ ჩანს ან უფრო ახალი ვერსია გინდა: `Settings → Plugin Repositories → Add`, URL: `https://qgis.gishub.org/plugins.xml`.
 4. გახსენი plugin-ის პანელი და ჩატვირთე `.ipynb` ფაილი.
 
-რუკის ბიბლიოთეკები (`ipyleaflet`, `folium`, `leafmap`, `geemap`) QGIS-ის Python-ში უნდა იყოს დაყენებული (იხ. ზემოთ). plugin ინტერაქტიულ რუკას ვერ აჩვენებს, ამიტომ კურსის notebook-ები რუკას HTML ფაილად ინახავს და ბრაუზერში ხსნის.
+რუკის ბიბლიოთეკები (`ipyleaflet`, `folium`, `leafmap`, `geemap`) QGIS-ის Python-ში უნდა იყოს დაყენებული (იხ. ზემოთ). plugin ინტერაქტიულ რუკას ვერ აჩვენებს, ამიტომ notebook-ები რუკას HTML ფაილად ინახავს და ბრაუზერში ხსნის.
 
-## 4. PostGIS (მხოლოდ მონაცემთა ბაზის თემისთვის)
+## 4. PostGIS (მხოლოდ მონაცემთა ბაზის notebook-ისთვის)
 
 [PostgreSQL](https://www.postgresql.org/download/) + [PostGIS](https://postgis.net/documentation/getting_started/), ან [Docker](https://docs.docker.com/get-started/get-docker/). ბრძანება მოცემულია [ბაზის notebook-ში](database_postgis.ipynb).
 

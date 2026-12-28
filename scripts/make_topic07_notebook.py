@@ -21,8 +21,6 @@ def code(text):
 md(r'''
 # ვექტორული ობიექტების გაერთიანება PyQGIS-ით, ვიზუალიზაცია Folium-ით
 
-**თემა VII** · გეოსაინფორმაციო სისტემების პროგრამირება
-
 OpenStreetMap-ში ერთი გზა ან მდინარე ასობით მოკლე მონაკვეთადაა დაშლილი. ამ notebook-ში ვპასუხობთ კითხვებს:
 
 1. რამდენ ნაწილადაა დაშლილი საერთაშორისო მნიშვნელობის გზა **ს 1** და როგორ გავაერთიანოთ?
@@ -65,7 +63,7 @@ md(r'''
 
 **დოკუმენტაცია:** [Folium](https://python-visualization.github.io/folium/), [PyQGIS Developer Cookbook](https://docs.qgis.org/latest/en/docs/pyqgis_developer_cookbook/), [Processing ალგორითმები](https://docs.qgis.org/latest/en/docs/user_manual/processing_algs/).
 
-**ინსტალაცია:** [Jupyter Notebook-ისა და QGIS plugin-ის დაყენება](installation.md).
+**ინსტალაცია:** [Jupyter Notebook-ისა და QGIS plugin-ის დაყენება](../installation/).
 ''')
 
 md(r'''
@@ -155,7 +153,7 @@ md(r'''
 
 code(r'''
 URL = 'https://osdoc.qgis.ge/Programming/PyQGIS/sample_data/topic_07/topic07_data.zip'
-DATA = Path.home() / 'qgis_topic07'
+DATA = Path.home() / 'qgis_merge'
 DATA.mkdir(exist_ok=True)
 
 if not (DATA / 'topic07.gpkg').exists():
@@ -549,7 +547,7 @@ if 'iface' in globals():
 md(r'''
 ## სავარჯიშოები
 
-**სავალდებულო (სილაბუსის დავალება):** გააერთიანე დაშლილი ხაზობრივი ობიექტი.
+**მთავარი დავალება:** გააერთიანე დაშლილი ხაზობრივი ობიექტი.
 
 1. გააერთიანე გზა `ს 2` და შეადარე ნაწილების რაოდენობა გაერთიანებამდე და შემდეგ.
 2. აირჩიე სხვა მდინარე და მოსინჯე ტოლერანტობა 0, 10, 100 მ. რა შეიცვალა?
