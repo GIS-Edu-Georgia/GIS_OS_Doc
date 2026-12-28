@@ -7,3 +7,4 @@ dependencies:
   - jupyterlab
   - ipykernel
   - matplotlib
+  - ipyleaflet
