@@ -21,8 +21,6 @@ def code(text):
 md(r'''
 # მონაცემთა ბაზასთან მუშაობა PyQGIS-ით (PostGIS)
 
-**თემა IX** · გეოსაინფორმაციო სისტემების პროგრამირება
-
 ამ notebook-ში საქართველოს მონაცემებს **PostGIS** ბაზაში ჩავტვირთავთ და Python-იდან ვმართავთ:
 
 1. ბაზასთან დაკავშირება და შრეების ჩატვირთვა;
@@ -53,7 +51,7 @@ md(r'''
 
 **დოკუმენტაცია:** [PostGIS](https://postgis.net/documentation/), [PyQGIS Developer Cookbook](https://docs.qgis.org/latest/en/docs/pyqgis_developer_cookbook/), [Processing ალგორითმები](https://docs.qgis.org/latest/en/docs/user_manual/processing_algs/).
 
-**ინსტალაცია:** [Jupyter Notebook-ისა და QGIS plugin-ის დაყენება](installation.md).
+**ინსტალაცია:** [Jupyter Notebook-ისა და QGIS plugin-ის დაყენება](../installation/).
 ''')
 
 md(r'''
@@ -62,12 +60,12 @@ md(r'''
 საჭიროა **გაშვებული PostgreSQL + PostGIS**. თუ არ გაქვს, ყველაზე მოკლე გზა Docker-ია:
 
 ```bash
-docker run -d --name gis-postgis -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=gis_course -p 127.0.0.1:5432:5432 postgis/postgis:17-3.5
+docker run -d --name gis-postgis -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=gisdb -p 127.0.0.1:5432:5432 postgis/postgis:17-3.5
 ```
 
-Windows-ზე შეგიძლია PostgreSQL-ის ინსტალატორი და **Stack Builder**-იდან PostGIS. შემდეგ შექმენი ბაზა `gis_course`.
+Windows-ზე შეგიძლია PostgreSQL-ის ინსტალატორი და **Stack Builder**-იდან PostGIS. შემდეგ შექმენი ბაზა `gisdb`.
 
-notebook გაუშვი ცალკე **JupyterLab**-ში, რომელიც QGIS-ის Python-ს ხედავს (იხ. [VI თემის](buffer_dissolve_clip_ipyleaflet.ipynb) ინსტრუქცია), ან QGIS-ის **Notebook** plugin-ში.
+notebook გაუშვი ცალკე **JupyterLab**-ში, რომელიც QGIS-ის Python-ს ხედავს (იხ. [დაყენების ინსტრუქცია](../installation/)), ან QGIS-ის **Notebook** plugin-ში.
 
 > ონლაინ Binder-ში ეს notebook არ გაეშვება: იქ მონაცემთა ბაზის სერვერი არ არის.
 ''')
@@ -103,11 +101,11 @@ from pathlib import Path
 PG = {
     'host': os.environ.get('PGHOST', 'localhost'),
     'port': os.environ.get('PGPORT', '5432'),
-    'database': os.environ.get('PGDATABASE', 'gis_course'),
+    'database': os.environ.get('PGDATABASE', 'gisdb'),
     'user': os.environ.get('PGUSER', 'postgres'),
     'password': os.environ.get('PGPASSWORD', 'postgres'),   # მხოლოდ სასწავლო კონტეინერი
 }
-SCHEMA = 'topic08'   # ყველაფერს ცალკე სქემაში ვქმნით
+SCHEMA = 'geo'   # ყველაფერს ცალკე სქემაში ვქმნით
 
 from qgis.core import QgsApplication
 
@@ -169,7 +167,7 @@ print(sql('SELECT postgis_lib_version()')[0][0])
 ''')
 
 md(r'''
-> `DROP SCHEMA ... CASCADE` შლის **მხოლოდ** `topic08` სქემას, რომ notebook თავიდან გაშვებადი იყოს. ამ სახელის სქემა საკუთარი მონაცემებისთვის ნუ გამოიყენებ.
+> `DROP SCHEMA ... CASCADE` შლის **მხოლოდ** `geo` სქემას, რომ notebook თავიდან გაშვებადი იყოს. ამ სახელის სქემა საკუთარი მონაცემებისთვის ნუ გამოიყენებ.
 ''')
 
 code(r'''
@@ -180,12 +178,12 @@ sql(f'CREATE SCHEMA {SCHEMA}')
 md(r'''
 ## 2. მონაცემების ჩატვირთვა
 
-ვიყენებთ VI თემის ფაილებს (OpenStreetMap, © contributors, ODbL; საქსტატის 2024 წლის აღწერა).
+ვიყენებთ [ბუფერის notebook-ის](../buffer_dissolve_clip_ipyleaflet/) ფაილებს (OpenStreetMap, © contributors, ODbL; საქსტატის 2024 წლის აღწერა).
 ''')
 
 code(r'''
 URL = 'https://osdoc.qgis.ge/Programming/PyQGIS/sample_data/topic_06/topic06_data.zip'
-DATA = Path.home() / 'qgis_topic08'
+DATA = Path.home() / 'qgis_database'
 DATA.mkdir(exist_ok=True)
 
 if not (DATA / 'topic06.gpkg').exists():
@@ -590,20 +588,20 @@ for name, area, hosp, segments in report:
 md(r'''
 ## 10. კავშირის შენახვა QGIS-ში
 
-შენახული კავშირი QGIS-ის **Browser** პანელში ჩანს (`PostGIS → gis_course`). პაროლი აქ **არ** ინახება.
+შენახული კავშირი QGIS-ის **Browser** პანელში ჩანს (`PostGIS → gisdb`). პაროლი აქ **არ** ინახება.
 ''')
 
 code(r'''
 saved = QgsDataSourceUri()
 saved.setConnection(PG['host'], PG['port'], PG['database'], '', '')
-postgres.saveConnection(postgres.createConnection(saved.uri(False), {}), 'gis_course')
-print('gis_course' in postgres.connections())
+postgres.saveConnection(postgres.createConnection(saved.uri(False), {}), 'gisdb')
+print('gisdb' in postgres.connections())
 ''')
 
 md(r'''
 ## სავარჯიშოები
 
-**სავალდებულო (სილაბუსის დავალება):** შეადგინე SQL მოთხოვნები PyQGIS-ით PostGIS სივრცულ მონაცემებზე, გაუკეთე შრეს სიმბოლიზირება, შეცვალე გეომეტრია და საკოორდინატო სისტემა, დააექსპორტე და ავტომატიზაცია გაუკეთე.
+**მთავარი დავალება:** შეადგინე SQL მოთხოვნები PyQGIS-ით PostGIS სივრცულ მონაცემებზე, გაუკეთე შრეს სიმბოლიზირება, შეცვალე გეომეტრია და საკოორდინატო სისტემა, დააექსპორტე და ავტომატიზაცია გაუკეთე.
 
 1. იპოვე 5 მუნიციპალიტეტი, სადაც ქალაქის მოსახლეობის წილი ყველაზე დიდია.
 2. დათვალე თითო რეგიონში მდინარეების სიგრძე კილომეტრებში.

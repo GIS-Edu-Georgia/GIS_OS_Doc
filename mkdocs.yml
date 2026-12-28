@@ -228,6 +228,14 @@ plugins:
             "დავალება 4": "Assignment 4"
             "დავალება 5": "Assignment 5"
             "მოსახლეობის რაოდენობა": "Population density"
+            "PyQGIS ონლაინ": "PyQGIS online"
+            "ინსტალაცია (Jupyter, plugin)": "Installation (Jupyter, plugin)"
+            "გარემოს შემოწმება": "Environment check"
+            "ბუფერი, Dissolve, ამოჭრა": "Buffer, Dissolve, Clip"
+            "ობიექტების გაერთიანება": "Merging features"
+            "მონაცემთა ბაზა (PostGIS)": "Database (PostGIS)"
+            "DEM, დახრილობა, ექსპოზიცია": "DEM, slope, aspect"
+            "რასტრული კალკულატორი": "Raster calculator"
             "სივრცითი ალგორითმები": "Spatial algorithms"
             "LOD და Frustum culling": "LOD and frustum culling"
             "ტაილების პირამიდა (XYZ)": "Tile pyramid (XYZ)"
@@ -711,6 +719,7 @@ nav:
             - მონაცემთა ბაზა (PostGIS): Programming/PyQGIS/PyQGIS_topics/jupyter/database_postgis.ipynb
             - DEM, დახრილობა, ექსპოზიცია: Programming/PyQGIS/PyQGIS_topics/jupyter/dem_slope_aspect_leafmap.ipynb
             - რასტრის სტატისტიკა: Programming/PyQGIS/PyQGIS_topics/jupyter/raster_statistics_geemap.ipynb
+            - რასტრული კალკულატორი: Programming/PyQGIS/PyQGIS_topics/jupyter/raster_calculator_folium.ipynb
     - სივრცითი ალგორითმები:
       - შესავალი: Programming/Spatial_algorithms/index.md
       - Quadtree: Programming/Spatial_algorithms/quadtree.md

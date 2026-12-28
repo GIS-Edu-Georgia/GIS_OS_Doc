@@ -21,8 +21,6 @@ def code(text):
 md(r'''
 # ბუფერი, Dissolve და ამოჭრა PyQGIS-ით, ვიზუალიზაცია ipyleaflet-ით
 
-**თემა VI** · გეოსაინფორმაციო სისტემების პროგრამირება
-
 ამ notebook-ში ვპასუხობთ კონკრეტულ კითხვებს საქართველოს მონაცემებით:
 
 1. სად არის მოსახლეობა ყველაზე მჭიდროდ? (საქსტატის 2024 წლის აღწერა)
@@ -65,7 +63,7 @@ md(r'''
 
 **დოკუმენტაცია:** [ipyleaflet](https://ipyleaflet.readthedocs.io), [PyQGIS Developer Cookbook](https://docs.qgis.org/latest/en/docs/pyqgis_developer_cookbook/), [Processing ალგორითმები](https://docs.qgis.org/latest/en/docs/user_manual/processing_algs/).
 
-**ინსტალაცია:** [Jupyter Notebook-ისა და QGIS plugin-ის დაყენება](installation.md).
+**ინსტალაცია:** [Jupyter Notebook-ისა და QGIS plugin-ის დაყენება](../installation/).
 ''')
 
 md(r'''
@@ -158,7 +156,7 @@ md(r'''
 
 code(r'''
 URL = 'https://osdoc.qgis.ge/Programming/PyQGIS/sample_data/topic_06/topic06_data.zip'
-DATA = Path.home() / 'qgis_topic06'
+DATA = Path.home() / 'qgis_buffer'
 DATA.mkdir(exist_ok=True)
 
 if not (DATA / 'topic06.gpkg').exists():
@@ -606,7 +604,7 @@ if 'iface' in globals():
 md(r'''
 ## სავარჯიშოები
 
-**სავალდებულო (სილაბუსის დავალება):** ხაზობრივი ობიექტისთვის ააგე ბუფერული ზონა, შეარწყი და ამოჭერი პოლიგონური ობიექტიდან.
+**მთავარი დავალება:** ხაზობრივი ობიექტისთვის ააგე ბუფერული ზონა, შეარწყი და ამოჭერი პოლიგონური ობიექტიდან.
 
 1. შეცვალე `BUF` 2 კმ-ით და 10 კმ-ით. როგორ იცვლება ქვეყნის დაფარული წილი?
 2. მე-4 ნაწილი გაიმეორე შენთვის საინტერესო მუნიციპალიტეტისთვის და 300 მ ზოლით.

@@ -21,8 +21,6 @@ def code(text):
 md(r'''
 # რასტრული მონაცემის სტატისტიკა PyQGIS-ით, ვიზუალიზაცია geemap-ით
 
-**თემა XI** · გეოსაინფორმაციო სისტემების პროგრამირება
-
 საქართველოს სასიმაღლო მოდელზე ვპასუხობთ კითხვებს:
 
 1. რა სიმაღლეები ახასიათებს ქვეყანას: მინიმუმი, მაქსიმუმი, საშუალო, მედიანა, კვანტილები?
@@ -57,7 +55,7 @@ md(r'''
 
 **დოკუმენტაცია:** [geemap](https://geemap.org), [PyQGIS Developer Cookbook](https://docs.qgis.org/latest/en/docs/pyqgis_developer_cookbook/), [Processing ალგორითმები](https://docs.qgis.org/latest/en/docs/user_manual/processing_algs/).
 
-**ინსტალაცია:** [Jupyter Notebook-ისა და QGIS plugin-ის დაყენება](installation.md).
+**ინსტალაცია:** [Jupyter Notebook-ისა და QGIS plugin-ის დაყენება](../installation/).
 ''')
 
 md(r'''
@@ -129,12 +127,12 @@ print('QGIS', Qgis.QGIS_VERSION)
 md(r'''
 ## მონაცემები
 
-ვიყენებთ [X თემის](dem_slope_aspect_leafmap.ipynb) ფაილს: საქართველოს DEM 250 მ უჯრედით (**NASA SRTM**, საჯარო საკუთრება), რეგიონები და მუნიციპალიტეტები (OpenStreetMap, ODbL). კოორდინატთა სისტემა UTM 38N (EPSG:32638), ამიტომ ფართობები მეტრებში ითვლება.
+ვიყენებთ [DEM-ის notebook-ის](../dem_slope_aspect_leafmap/) ფაილს: საქართველოს DEM 250 მ უჯრედით (**NASA SRTM**, საჯარო საკუთრება), რეგიონები და მუნიციპალიტეტები (OpenStreetMap, ODbL). კოორდინატთა სისტემა UTM 38N (EPSG:32638), ამიტომ ფართობები მეტრებში ითვლება.
 ''')
 
 code(r'''
 URL = 'https://osdoc.qgis.ge/Programming/PyQGIS/sample_data/topic_09/topic09_data.zip'
-DATA = Path.home() / 'qgis_topic11'
+DATA = Path.home() / 'qgis_raster_stats'
 DATA.mkdir(exist_ok=True)
 
 if not (DATA / 'dem_georgia_250m.tif').exists():
@@ -485,7 +483,7 @@ write_csv(region_rows, DATA / 'region_statistics.csv')
 md(r'''
 ## სავარჯიშოები
 
-**სავალდებულო (სილაბუსის დავალება):** დათვალე რასტრული მონაცემის სტატისტიკა და აჩვენე `geemap`-ით.
+**მთავარი დავალება:** დათვალე რასტრული მონაცემის სტატისტიკა და აჩვენე `geemap`-ით.
 
 1. იგივე სტატისტიკა დათვალე `dem_kazbegi_30m.tif`-ზე და შეადარე ქვეყნის მაჩვენებლებს.
 2. დაამატე სარტყელი 0 მ-ზე ქვემოთ. სად არის ასეთი უჯრედები?
