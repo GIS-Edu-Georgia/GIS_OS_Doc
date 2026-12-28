@@ -30,3 +30,4 @@ topic_07/topic07_data.zip — მე-7 თემა (ობიექტები
 
 topic_09/topic09_data.zip — მე-9 თემა (DEM, დახრილობა, ექსპოზიცია): NASA SRTM 1" (public domain),
 OSM საზღვრები (ODbL) და საქსტატის 2024 წლის მოსახლეობა. აგება: scripts/make_topic09_data.py
+ამავე ფაილს იყენებს მე-11 თემაც (რასტრის სტატისტიკა).

@@ -21,7 +21,7 @@ def code(text):
 md(r'''
 # ციფრული სასიმაღლო მოდელი, დახრილობა და ექსპოზიცია PyQGIS-ით, ვიზუალიზაცია leafmap-ით
 
-**თემა IX** · გეოსაინფორმაციო სისტემების პროგრამირება
+**თემა X** · გეოსაინფორმაციო სისტემების პროგრამირება
 
 კითხვები, რომლებსაც ამ notebook-ში ვპასუხობთ (ყაზბეგის რაიონი და მთელი საქართველო):
 
@@ -47,6 +47,23 @@ flowchart LR
 | **იზოხაზი** | ტოლი სიმაღლის წერტილების შემაერთებელი ხაზი |
 | **დახრილობა (Slope)** | ზედაპირის დაქანება გრადუსებში (0 = ბრტყელი) |
 | **ექსპოზიცია (Aspect)** | საით არის ფერდობი მიმართული: 0° ჩრდილოეთი, 90° აღმოსავლეთი, 180° სამხრეთი |
+''')
+
+md(r'''
+## მონაცემების წყაროები
+
+| მონაცემი | წყარო | ბმული |
+|---|---|---|
+| სიმაღლეები (DEM) | NASA SRTM, 1 arc-second (SRTMGL1), საჯარო საკუთრება | [NASA Earthdata](https://www.earthdata.nasa.gov/data/catalog/lpcloud-srtmgl1-003), [DOI](https://doi.org/10.5067/MEASURES/SRTM/SRTMGL1.003) |
+| რეგიონების და მუნიციპალიტეტების საზღვრები | © OpenStreetMap contributors ([ODbL](https://www.openstreetmap.org/copyright)), 2026-10-13-ის ამონაწერი | [Geofabrik: Georgia](https://download.geofabrik.de/europe/georgia.html) |
+| მოსახლეობა (მუნიციპალიტეტები, რეგიონები) | **პირველწყარო: საქართველოს სტატისტიკის ეროვნული სამსახური (საქსტატი)**, 2024 წლის მოსახლეობის აღწერა (14.11.2024) | [ცხრილი (XLSX)](https://www.geostat.ge/media/80611/2.-Population-of-Georgia-by-self-governed-units,-urban-rural-settlements-and-sex.xlsx), [აღწერის საბოლოო შედეგები (PDF)](https://www.geostat.ge/media/78282/2024-Population-and-Agricultural-Census-of-Georgia-Finalized-results.pdf) |
+| საბაზო რუკა | OpenStreetMap-ის ფილები (მხოლოდ ფონი) | [openstreetmap.org](https://www.openstreetmap.org/) |
+
+საზღვრები დამუშავებულია სასწავლოდ: აფხაზეთი და შიდა ქართლი საქართველოს ტერიტორიის შემადგენელი ნაწილებია.
+
+**დოკუმენტაცია:** [leafmap](https://leafmap.org), [PyQGIS Developer Cookbook](https://docs.qgis.org/latest/en/docs/pyqgis_developer_cookbook/), [Processing ალგორითმები](https://docs.qgis.org/latest/en/docs/user_manual/processing_algs/).
+
+**ინსტალაცია:** [Jupyter Notebook-ისა და QGIS plugin-ის დაყენება](installation.md).
 ''')
 
 md(r'''

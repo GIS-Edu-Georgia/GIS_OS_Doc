@@ -2,6 +2,8 @@
 
 აქ PyQGIS-ის მაგალითებს ინსტალაციის გარეშე, პირდაპირ ბრაუზერიდან გაუშვებ. notebook-ები [Binder](https://mybinder.org)-ზე იხსნება: დროებით სერვერზე მზა გარემოში, სადაც QGIS უკვე დაყენებულია.
 
+საკუთარ კომპიუტერზე სამუშაოდ იხილე [Jupyter Notebook-ისა და QGIS plugin-ის დაყენება](installation.md).
+
 ## როგორ მუშაობს
 
 1. აირჩიე notebook და დააჭირე **Launch Binder** ღილაკს.
@@ -22,3 +24,4 @@
 - [ობიექტების გაერთიანება (PyQGIS + Folium)](merge_features_folium.ipynb): დაშლილი გზებისა და მდინარეების შეკვრა, რეგიონების აგება.
 - [მონაცემთა ბაზასთან მუშაობა (PyQGIS + PostGIS)](database_postgis.ipynb): საჭიროებს საკუთარ PostGIS სერვერს, Binder-ში არ ეშვება.
 - [DEM, დახრილობა და ექსპოზიცია (PyQGIS + leafmap)](dem_slope_aspect_leafmap.ipynb): იზოხაზებიდან DEM, ფერდობების ანალიზი და საქართველოს რელიეფი.
+- [რასტრის სტატისტიკა (PyQGIS + geemap)](raster_statistics_geemap.ipynb): ბენდის სტატისტიკა, სიმაღლებრივი სარტყლები, ზონალური სტატისტიკა.

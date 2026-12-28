@@ -10,3 +10,4 @@ dependencies:
   - ipyleaflet
   - folium
   - leafmap
+  - geemap
