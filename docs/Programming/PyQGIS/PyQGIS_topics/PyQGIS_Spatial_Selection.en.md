@@ -32,8 +32,8 @@ Spatial selection lets us find features by their spatial relationship to the geo
 |------|--------|
 | `0` | New selection |
 | `1` | Add to the current selection |
-| `2` | Remove from the current selection |
-| `3` | Select within the current selection |
+| `2` | Select within the current selection |
+| `3` | Remove from the current selection |
 
 ---
 

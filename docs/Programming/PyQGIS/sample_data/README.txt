@@ -8,6 +8,9 @@ PyQGIS - სასწავლო მონაცემები (sample_data)
 
   sample_data/
   |-- README.txt
+  |-- topic_03/                           გვერდი: PyQGIS_SQL_Spatial_Selection.md
+  |   `-- topic03_osm.zip                 GeoPackage: admin, places, pois, roads, buildings
+  |                                       (© OpenStreetMap contributors, ODbL; ამწყობი: scripts/make_topic03_data.py)
   `-- temperatures/                       გვერდი: PyQGIS_temperatures.md
       |-- temperatures.csv                station, temp_c, date
       `-- exported_temperatures.csv       X, Y, station, temp_c, date (WGS 84, EPSG:4326)
@@ -15,6 +18,6 @@ PyQGIS - სასწავლო მონაცემები (sample_data)
 წესები ახალი ფაილის დამატებისას:
 
   1. ქვესაქაღალდის სახელი იყოს შესაბამისი გვერდის თემა (მცირე ასოებით, ლათინურად).
-  2. ფაილი იყოს UTF-8 კოდირებით და მცირე ზომის (სასურველია 1 MB-მდე).
+  2. ფაილი იყოს UTF-8 კოდირებით და მცირე ზომის (სასურველია 1 MB-მდე; topic_03 გამონაკლისია, 3 MB).
   3. დაამატე ფაილის აღწერა ამ README-ში და ბმული შესაბამის დოკუმენტაციის გვერდზე.
   4. არ ატვირთო პირადი ან მგრძნობიარე მონაცემები.
