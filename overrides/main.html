@@ -19,6 +19,12 @@
   {% if page.file.src_path.endswith('.ipynb') %}
     {% set nb_path = page.file.src_path | replace('\\', '/') %}
     {% set nb_en = i18n_page_locale is defined and i18n_page_locale == 'en' %}
+    {# ipyleaflet widgets (legend, hover box) sit on a light map: keep their text readable in the dark theme #}
+    <style>
+      .leaflet-container .leaflet-control .widget-html,
+      .leaflet-container .leaflet-control .widget-html-content { color: #222; }
+      .leaflet-container .leaflet-widgetcontrol, .leaflet-container .leaflet-control-layers { background: #fff; color: #222; }
+    </style>
     <div class="nb-launch-buttons">
 
       {# PyQGIS notebooks: Binder has QGIS preinstalled, in Colab the first code cell installs it.

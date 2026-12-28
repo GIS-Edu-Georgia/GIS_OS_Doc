@@ -51,3 +51,15 @@ def on_files(files, config):
                 if original is not None:
                     file.alternates = {i18n.default_language: original, language: file}
     return files
+
+
+def on_page_content(html, page, **kwargs):
+    """Leave notebook diagrams to nbconvert's own Mermaid script.
+
+    Material also claims every ``.mermaid`` element: it replaced the notebook's <pre> with an empty box
+    before nbconvert could draw it, and its Mermaid cannot load next to require.js (widget maps).
+    """
+    if page.file.src_uri.endswith(".ipynb"):
+        html = html.replace('<pre class="mermaid">', '<pre class="nb-mermaid">')
+        html = html.replace(".jp-Mermaid > pre.mermaid", ".jp-Mermaid > pre.nb-mermaid")
+    return html
