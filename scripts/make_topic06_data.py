@@ -138,6 +138,9 @@ write('municipalities', 'MultiPolygon', ['name'], [(g, [n]) for n, g in found.it
 
 # Geofabrik-ის ამონაწერი საზღვარს სცდება, ამიტომ ობიექტებს 64 ერთეულის კონტურით ვჭრით
 country = QgsGeometry.unaryUnion(list(found.values()))
+# გამარტივებულ საზღვრებს შორის ვიწრო ღრიჭოებია; მცირე ბუფერის გარეშე საზღვრის გასწვრივ
+# მიმავალი გზები და მდინარეები წყვეტილად ამოიჭრებოდა
+country = country.buffer(0.003, 4)
 engine = QgsGeometry.createGeometryEngine(country.constGet())
 engine.prepareGeometry()
 
