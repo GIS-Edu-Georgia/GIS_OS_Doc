@@ -20,6 +20,8 @@ from qgis.core import (Qgis, QgsApplication, QgsCoordinateTransformContext, QgsF
                        QgsVectorLayer)
 from qgis.PyQt.QtCore import QMetaType
 
+from georgia_regions import full_regions
+
 src, xlsx = sys.argv[1], sys.argv[2]
 out_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'docs', 'Programming',
                        'PyQGIS', 'sample_data', 'topic_06')
@@ -136,8 +138,21 @@ assert len(found) == 64, set(KA.values()) - set(found)
 write('municipalities', 'MultiPolygon', ['name'], [(g, [n]) for n, g in found.items()])
 
 
-# Geofabrik-ის ამონაწერი საზღვარს სცდება, ამიტომ ობიექტებს 64 ერთეულის კონტურით ვჭრით
-country = QgsGeometry.unaryUnion(list(found.values()))
+# რეგიონები სრული ტერიტორიით (აფხაზეთი და გაერთიანებული შიდა ქართლი)
+regions = {n: simple(g, 0.001) for n, (_, g) in full_regions(src).items()}
+write('regions', 'MultiPolygon', ['name'], [(QgsGeometry(g), [n]) for n, g in regions.items()])
+
+# ნაწილები, სადაც საქსტატის მონაცემი არ არის: რუკაზე ნაცრისფრად ჩანს
+with_data = QgsGeometry.unaryUnion(list(found.values())).buffer(0.003, 4)
+gaps = []
+for name, geom in regions.items():
+    pieces = [p for p in geom.difference(with_data).asGeometryCollection() if p.area() > 0.002]
+    if pieces:
+        gaps.append((QgsGeometry.collectGeometry(pieces), [name]))
+write('no_data', 'MultiPolygon', ['name'], gaps)
+
+# Geofabrik-ის ამონაწერი საზღვარს სცდება, ამიტომ ობიექტებს ქვეყნის კონტურით ვჭრით
+country = QgsGeometry.unaryUnion(list(regions.values()))
 # გამარტივებულ საზღვრებს შორის ვიწრო ღრიჭოებია; მცირე ბუფერის გარეშე საზღვრის გასწვრივ
 # მიმავალი გზები და მდინარეები წყვეტილად ამოიჭრებოდა
 country = country.buffer(0.003, 4)

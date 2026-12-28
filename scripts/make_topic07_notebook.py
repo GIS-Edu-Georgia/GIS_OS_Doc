@@ -115,11 +115,12 @@ md(r'''
 |---|---|---|
 | `roads` | `motorway`, `trunk`, `primary`, `secondary`; ველები `name`, `ref` | OpenStreetMap |
 | `rivers` | მდინარეები (`waterway=river`) | OpenStreetMap |
-| `municipalities` | 64 მუნიციპალიტეტი, ველი `region` | OpenStreetMap |
+| `municipalities` | 64 მუნიციპალიტეტი, რომლებზეც საქსტატის მონაცემია; ველი `region` | OpenStreetMap |
+| `regions` | საქართველოს რეგიონები სრული ტერიტორიით, აფხაზეთის ჩათვლით | OpenStreetMap |
 | `geostat_population_2024.csv` | მოსახლეობა მუნიციპალიტეტებად | საქსტატი, 2024 |
 | `geostat_regions_2024.csv` | მოსახლეობა რეგიონებად | საქსტატი, 2024 |
 
-© OpenStreetMap contributors (ODbL). საქსტატის მონაცემები არ მოიცავს ოკუპირებულ ტერიტორიებს.
+© OpenStreetMap contributors (ODbL). საქსტატის აღწერა ოკუპირებულ ტერიტორიებს (აფხაზეთი და შიდა ქართლის ნაწილი) ვერ მოიცავს; ეს ტერიტორიები საქართველოს ნაწილია და რუკაზე ჩანს.
 ''')
 
 code(r'''
@@ -147,6 +148,7 @@ def load(name):
     return run('native:reprojectlayer', INPUT=layer, TARGET_CRS=UTM)
 
 roads, rivers, mun = load('roads'), load('rivers'), load('municipalities')
+all_regions = load('regions')
 
 def parts(layer):
     """რამდენი ცალკეული ხაზისგან შედგება შრე."""
@@ -395,7 +397,7 @@ for f in sorted(summary.getFeatures(), key=lambda f: f['segments'], reverse=True
 md(r'''
 ## 5. პოლიგონების გაერთიანება: მუნიციპალიტეტები → რეგიონები
 
-ჯერ საქსტატის ცხრილს ვუერთებთ, შემდეგ `aggregate`-ით რეგიონის მიხედვით ვაჯამებთ. შედეგს საქსტატის რეგიონულ ცხრილს ვადარებთ.
+ჯერ საქსტატის ცხრილს ვუერთებთ, შემდეგ `aggregate`-ით რეგიონის მიხედვით ვაჯამებთ. შედეგს საქსტატის რეგიონულ ცხრილს ვადარებთ. შიდა ქართლის და მცხეთა-მთიანეთის ციფრები ოკუპირებული ნაწილების მოსახლეობას არ შეიცავს.
 ''')
 
 code(r'''
@@ -423,13 +425,23 @@ for f in sorted(regions.getFeatures(), key=lambda f: f['total'], reverse=True):
 ''')
 
 code(r'''
-data = to_geojson(regions, ('region', 'total', 'municipalities'), tolerance=300)
+# რუკაზე რეგიონების ოფიციალურ საზღვრებს ვიღებთ: მუნიციპალიტეტებიდან აგებულ პოლიგონში
+# ოკუპირებული ტერიტორია ხვრელად დარჩებოდა. ჯამებს სახელით ვუერთებთ.
+totals = {f['region']: (f['total'], f['municipalities']) for f in regions.getFeatures()}
+data = to_geojson(all_regions, ('region',), tolerance=300)
+for feature in data['features']:
+    total, count = totals.get(feature['properties']['region'], (None, None))
+    feature['properties'].update(
+        total=total, people=f'{total:,}' if total else 'მონაცემი არ არის',
+        count=count or '—')
 # თბილისი სხვებზე ბევრად დიდია, ამიტომ ფერების კლასებს ხელით ვირჩევთ
 BREAKS = [100_000, 250_000, 350_000, 600_000]
 PALETTE = ['#ffffb2', '#fecc5c', '#fd8d3c', '#f03b20', '#bd0026']
 LABELS = ['< 100 ათასი', '100 – 250 ათასი', '250 – 350 ათასი', '350 – 600 ათასი', '≥ 600 ათასი']
 
 def color(value):
+    if value is None:                  # მონაცემი არ არის
+        return '#bdbdbd'
     return PALETTE[sum(value >= b for b in BREAKS)]
 
 m = new_map()
@@ -438,12 +450,12 @@ folium.GeoJson(
     style_function=lambda ft: {'fillColor': color(ft['properties']['total']),
                                'fillOpacity': 0.75, 'color': '#333', 'weight': 1.5},
     highlight_function=lambda ft: {'weight': 4},
-    tooltip=folium.GeoJsonTooltip(fields=['region', 'total', 'municipalities'],
+    tooltip=folium.GeoJsonTooltip(fields=['region', 'people', 'count'],
                                   aliases=['რეგიონი', 'მოსახლეობა', 'მუნიციპალიტეტები'],
-                                  localize=True),
+                                  ),
 ).add_to(m)
 rows = ''.join(f'<div><span style="display:inline-block;width:14px;height:14px;'
-               f'background:{c};margin-right:6px"></span>{t}</div>' for t, c in zip(LABELS, PALETTE))
+               f'background:{c};margin-right:6px"></span>{t}</div>' for t, c in zip(LABELS + ['მონაცემი არ არის'], PALETTE + ['#bdbdbd']))
 m.get_root().html.add_child(folium.Element(
     '<div style="position:absolute;bottom:24px;left:12px;z-index:1000;background:white;'
     f'padding:8px 10px;border-radius:6px;font:13px sans-serif"><b>მოსახლეობა (2024)</b>{rows}</div>'))
