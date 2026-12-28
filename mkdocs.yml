@@ -362,6 +362,7 @@ plugins:
   - mkdocs-jupyter:
       execute: false
       include_source: true
+      include_requirejs: true  # the script behind interactive widgets (ipyleaflet maps) needs require.js
       ignore_h1_titles: true   # keep the nav labels from mkdocs.yml instead of the notebook's first heading
       # The plugin's default ("") becomes <script src=""> and MathJax never loads. This is nbconvert's
       # own default; the notebook template's MathJax config is written for MathJax 2.
