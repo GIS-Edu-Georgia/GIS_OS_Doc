@@ -139,7 +139,12 @@ DATA.mkdir(exist_ok=True)
 
 if not (DATA / 'dem_georgia_250m.tif').exists():
     archive = DATA / 'topic09_data.zip'
-    urllib.request.urlretrieve(URL, archive)
+    local = Path('../../sample_data/topic_09') / archive.name
+    if local.exists():      # რეპოზიტორიის ასლში (მაგ. Binder) ფაილი უკვე გვაქვს
+        import shutil
+        shutil.copy(local, archive)
+    else:
+        urllib.request.urlretrieve(URL, archive)
     with zipfile.ZipFile(archive) as z:
         z.extractall(DATA)
 
