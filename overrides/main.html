@@ -21,16 +21,29 @@
     {% set nb_en = i18n_page_locale is defined and i18n_page_locale == 'en' %}
     <div class="nb-launch-buttons">
 
-      {# pyqgis_* notebooks open in Binder (QGIS is installed there), the others in Colab #}
-      {% if 'pyqgis_' not in nb_path %}
+      {# PyQGIS notebooks: Binder has QGIS preinstalled, in Colab the first code cell installs it.
+         Other notebooks are plain Python and keep Colab only. #}
+      {% set nb_qgis = 'PyQGIS_topics/jupyter/' in nb_path %}
+      {% if nb_qgis %}
+      <a href="https://mybinder.org/v2/gh/GIS-Edu-Georgia/GIS_OS_Doc/main?urlpath=lab/tree/docs/{{ nb_path }}"
+         target="_blank" rel="noopener" title="{{ 'Open in Binder' if nb_en else 'Binder-ში გახსნა' }}">
+        <img src="https://mybinder.org/badge_logo.svg" alt="Open in Binder" />
+      </a>
+      {% endif %}
       <a href="https://colab.research.google.com/github/GIS-Edu-Georgia/GIS_OS_Doc/blob/main/docs/{{ nb_path }}"
          target="_blank" rel="noopener" title="{{ 'Open in Google Colab' if nb_en else 'Google Colab-ში გახსნა' }}">
         <img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab" />
       </a>
-      {% else %}
-      <a href="https://mybinder.org/v2/gh/GIS-Edu-Georgia/GIS_OS_Doc/main?urlpath=lab/tree/docs/{{ nb_path }}"
-         target="_blank" rel="noopener" title="{{ 'Open in Binder' if nb_en else 'Binder-ში გახსნა' }}">
-        <img src="https://mybinder.org/badge_logo.svg" alt="Open in Binder" />
+
+      {% if nb_qgis %}
+      <a href="{{ nb_path.split('/')[-1] }}" download class="nb-btn-github"
+         title="{{ 'Download the notebook' if nb_en else 'notebook-ის ჩამოტვირთვა' }}">
+        ⬇ {{ 'Download .ipynb' if nb_en else 'ჩამოტვირთვა' }}
+      </a>
+
+      <a href="../installation/" class="nb-btn-github"
+         title="{{ 'Set up Jupyter on your computer' if nb_en else 'Jupyter-ის დაყენება საკუთარ კომპიუტერზე' }}">
+        ⚙ {{ 'Installation' if nb_en else 'ინსტალაცია' }}
       </a>
       {% endif %}
 

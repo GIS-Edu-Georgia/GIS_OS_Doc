@@ -93,6 +93,20 @@ plugin-ის პანელი რუკას ვერ აჩვენებ
 ''')
 
 code(r'''
+# მხოლოდ Google Colab-ისთვის (სხვაგან ეს უჯრა არაფერს აკეთებს): QGIS-ის დაყენება.
+# პირველ გაშვებას რამდენიმე წუთი სჭირდება და სესია თავიდან ჩაიტვირთება;
+# ამის შემდეგ notebook გაუშვი ზემოდან ხელახლა.
+import importlib.util
+import subprocess
+import sys
+
+if 'google.colab' in sys.modules and importlib.util.find_spec('qgis') is None:
+    subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', '--pre', 'condacolab'], check=True)
+    import condacolab
+    condacolab.install(dependencies={'qgis': '3.44.*', 'folium': '*', 'branca': '*'})
+''')
+
+code(r'''
 import os
 import sys
 import csv
