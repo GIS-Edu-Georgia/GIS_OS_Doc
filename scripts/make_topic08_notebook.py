@@ -42,6 +42,21 @@ flowchart LR
 ''')
 
 md(r'''
+## მონაცემების წყაროები
+
+| მონაცემი | წყარო | ბმული |
+|---|---|---|
+| მოსახლეობა (მუნიციპალიტეტები, რეგიონები) | **პირველწყარო: საქართველოს სტატისტიკის ეროვნული სამსახური (საქსტატი)**, 2024 წლის მოსახლეობის აღწერა (14.11.2024) | [ცხრილი (XLSX)](https://www.geostat.ge/media/80611/2.-Population-of-Georgia-by-self-governed-units,-urban-rural-settlements-and-sex.xlsx), [აღწერის საბოლოო შედეგები (PDF)](https://www.geostat.ge/media/78282/2024-Population-and-Agricultural-Census-of-Georgia-Finalized-results.pdf) |
+| საზღვრები, გზები, მდინარეები, საავადმყოფოები | © OpenStreetMap contributors ([ODbL](https://www.openstreetmap.org/copyright)), 2026-10-13-ის ამონაწერი | [Geofabrik: Georgia](https://download.geofabrik.de/europe/georgia.html) |
+
+საზღვრები დამუშავებულია სასწავლოდ: აფხაზეთი და შიდა ქართლი საქართველოს ტერიტორიის შემადგენელი ნაწილებია.
+
+**დოკუმენტაცია:** [PostGIS](https://postgis.net/documentation/), [PyQGIS Developer Cookbook](https://docs.qgis.org/latest/en/docs/pyqgis_developer_cookbook/), [Processing ალგორითმები](https://docs.qgis.org/latest/en/docs/user_manual/processing_algs/).
+
+**ინსტალაცია:** [Jupyter Notebook-ისა და QGIS plugin-ის დაყენება](installation.md).
+''')
+
+md(r'''
 ## გარემოს მომზადება
 
 საჭიროა **გაშვებული PostgreSQL + PostGIS**. თუ არ გაქვს, ყველაზე მოკლე გზა Docker-ია:
