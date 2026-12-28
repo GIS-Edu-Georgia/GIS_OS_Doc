@@ -24,3 +24,6 @@ PyQGIS - სასწავლო მონაცემები (sample_data)
 
 topic_06/topic06_data.zip — მე-6 თემა (ბუფერი, Dissolve, ამოჭრა): topic06.gpkg (OSM, ODbL) და
 geostat_population_2024.csv (საქსტატი, 2024 წლის აღწერა). აგება: scripts/make_topic06_data.py
+
+topic_07/topic07_data.zip — მე-7 თემა (ობიექტების გაერთიანება): topic07.gpkg (OSM, ODbL) და
+საქსტატის 2024 წლის მოსახლეობის ცხრილები. აგება: scripts/make_topic07_data.py

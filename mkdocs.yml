@@ -705,6 +705,7 @@ nav:
             - გარემოს შემოწმება: Programming/PyQGIS/PyQGIS_topics/jupyter/pyqgis_binder_test.ipynb
             - მოსახლეობის რაოდენობა: Programming/PyQGIS/PyQGIS_topics/jupyter/population_density_ipyleaflet.ipynb
             - ბუფერი, Dissolve, ამოჭრა: Programming/PyQGIS/PyQGIS_topics/jupyter/buffer_dissolve_clip_ipyleaflet.ipynb
+            - ობიექტების გაერთიანება: Programming/PyQGIS/PyQGIS_topics/jupyter/merge_features_folium.ipynb
     - სივრცითი ალგორითმები:
       - შესავალი: Programming/Spatial_algorithms/index.md
       - Quadtree: Programming/Spatial_algorithms/quadtree.md
