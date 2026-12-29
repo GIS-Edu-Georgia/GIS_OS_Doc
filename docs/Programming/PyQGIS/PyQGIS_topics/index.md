@@ -18,3 +18,4 @@
 - [რუკის კომპოზიცია](PyQGIS_Layout.md)
 - [კოდის შემოწმება (Debugging)](PyQGIS_Debugging.md)
 - [QGIS ბრძანება და ავტომატიზაცია](PyQGIS_Processing_Automation.md)
+- [დანამატი და რეპოზიტორია](PyQGIS_Plugin.md)

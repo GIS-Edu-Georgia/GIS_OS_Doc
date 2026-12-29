@@ -1,0 +1,17 @@
+[general]
+name=Layer Passport
+qgisMinimumVersion=3.28
+description=A one-table check of every vector layer in the project
+about=Lists the vector layers of the open project with geometry type, feature and field counts, CRS, empty and invalid geometries and NULL values, adds a note where something needs attention and saves the table as CSV. Layers are only read, never changed. Messages are in Georgian or English, following the QGIS language.
+version=1.0.0
+author=GIS-Edu-Georgia
+email=
+repository=https://github.com/GIS-Edu-Georgia/GIS_OS_Doc
+homepage=https://osdoc.qgis.ge/
+tracker=https://github.com/GIS-Edu-Georgia/GIS_OS_Doc/issues
+category=Vector
+icon=icon.svg
+tags=quality,geometry,crs,report
+changelog=1.0.0 - first release
+experimental=False
+deprecated=False
