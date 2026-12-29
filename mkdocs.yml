@@ -222,6 +222,7 @@ plugins:
             "რასტრის სტატისტიკა": "Raster statistics"
             "პრაქტიკული დავალებები": "Practical assignments"
             "მიმოხილვა": "Overview"
+            "კოდის შემოწმება (Debugging)": "Debugging a script"
             "დავალება 1": "Assignment 1"
             "დავალება 2": "Assignment 2"
             "დავალება 3": "Assignment 3"
@@ -368,6 +369,7 @@ plugins:
             "წიგნები": "Books"
             "მეტამონაცემები": "Metadata"
   - mkdocs-jupyter:
+      include: ["*.ipynb"]  # .py files under docs/ are downloads, not pages
       execute: false
       include_source: true
       include_requirejs: true  # the script behind interactive widgets (ipyleaflet maps) needs require.js
@@ -687,6 +689,7 @@ nav:
             - Temporary Output: Programming/PyQGIS/Theory/PyQGIS_Temporary_Output.md
             - WKB-WKT ტიპები: Programming/PyQGIS/Theory/PyQGIS_WKB_WKT_Types.md
          - თემები:
+            - მიმოხილვა: Programming/PyQGIS/PyQGIS_topics/index.md
             - შრის შექმნა: Programming/PyQGIS/PyQGIS_topics/PyQGIS_Create_layer.md
             - გეომეტრიის ცვლილება: Programming/PyQGIS/PyQGIS_topics/PyQGIS_Geometry_Conversions.md
             - შერჩევა და აგრეგაცია: Programming/PyQGIS/PyQGIS_topics/PyQGIS_SQL_Spatial_Selection.md
@@ -701,6 +704,7 @@ nav:
             - რელიეფი: Programming/PyQGIS/PyQGIS_topics/PyQGIS_Raster_DEM.md
             - რასტრის სტატისტიკა: Programming/PyQGIS/PyQGIS_topics/PyQGIS_Raster_Statistics.md
             - რუკის კომპოზიცია: Programming/PyQGIS/PyQGIS_topics/PyQGIS_Layout.md
+            - კოდის შემოწმება (Debugging): Programming/PyQGIS/PyQGIS_topics/PyQGIS_Debugging.md
          - პრაქტიკული დავალებები:
             - მიმოხილვა: Programming/PyQGIS/Practice/index.md
             - დავალება 1: Programming/PyQGIS/Practice/task_01.md
