@@ -10,6 +10,8 @@ This section collects practical assignments for students. Every operation must b
 | 4 | [Assignment 4](task_04.md) | Merging rasters, clipping by a boundary, reprojection to UTM, slope, aspect, hillshade |
 | 5 | [Assignment 5](task_05.md) | Contour lines, histogram, polygon from raster extent, TIN interpolation |
 | 6 | [Assignment 6](task_06.md) | Min/max to a text file, pixel value, UTM, volume, clipping, colour palette |
+| 7 | [Assignment 7](task_07.md) | Table join, counting points, density, graduated map, layout and export |
+| 8 | [Assignment 8](task_08.md) | Automation with a loop, clipping by regions, CSV report, your own Processing algorithm |
 
 ---
 

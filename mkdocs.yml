@@ -230,6 +230,9 @@ plugins:
             "დავალება 3": "Assignment 3"
             "დავალება 4": "Assignment 4"
             "დავალება 5": "Assignment 5"
+            "დავალება 6": "Assignment 6"
+            "დავალება 7": "Assignment 7"
+            "დავალება 8": "Assignment 8"
             "მოსახლეობის რაოდენობა": "Population density"
             "PyQGIS ონლაინ": "PyQGIS online"
             "ინსტალაცია (Jupyter, plugin)": "Installation (Jupyter, plugin)"
@@ -717,6 +720,8 @@ nav:
             - დავალება 4: Programming/PyQGIS/Practice/task_04.md
             - დავალება 5: Programming/PyQGIS/Practice/task_05.md
             - დავალება 6: Programming/PyQGIS/Practice/task_06.md
+            - დავალება 7: Programming/PyQGIS/Practice/task_07.md
+            - დავალება 8: Programming/PyQGIS/Practice/task_08.md
          - Jupyter Notebook: 
             - PyQGIS ონლაინ: Programming/PyQGIS/PyQGIS_topics/jupyter/index.md
             - ინსტალაცია (Jupyter, plugin): Programming/PyQGIS/PyQGIS_topics/jupyter/installation.md
