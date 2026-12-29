@@ -1,0 +1,13 @@
+[general]
+name=PyQGIS Script Doctor
+qgisMinimumVersion=3.28
+description=Finds common mistakes in PyQGIS scripts and suggests fixes
+about=Reads a Python script without running it and reports syntax errors, undefined names, misspelled methods and Processing parameters, unchecked layers and other common PyQGIS mistakes, each with a recommendation. Messages are in Georgian or English, following the QGIS language.
+version=1.0.0
+author=GIS-Edu-Georgia
+email=
+repository=https://github.com/GIS-Edu-Georgia/GIS_OS_Doc
+homepage=https://osdoc.qgis.ge/
+tracker=https://github.com/GIS-Edu-Georgia/GIS_OS_Doc/issues
+category=Plugins
+experimental=True
