@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<plugins>
+  <pyqgis_plugin name="Layer Passport" version="1.0.0">
+    <description>A one-table check of every vector layer in the project</description>
+    <about>Lists the vector layers of the open project with geometry type, feature and field counts, CRS, empty and invalid geometries and NULL values, adds a note where something needs attention and saves the table as CSV. Layers are only read, never changed. Messages are in Georgian or English, following the QGIS language.</about>
+    <version>1.0.0</version>
+    <qgis_minimum_version>3.28</qgis_minimum_version>
+    <qgis_maximum_version>3.99</qgis_maximum_version>
+    <homepage>https://osdoc.qgis.ge/</homepage>
+    <file_name>layer_passport.zip</file_name>
+    <author_name>GIS-Edu-Georgia</author_name>
+    <download_url>https://osdoc.qgis.ge/Programming/PyQGIS/sample_data/topic_15/layer_passport.zip</download_url>
+    <experimental>False</experimental>
+    <deprecated>False</deprecated>
+    <tracker>https://github.com/GIS-Edu-Georgia/GIS_OS_Doc/issues</tracker>
+    <repository>https://github.com/GIS-Edu-Georgia/GIS_OS_Doc</repository>
+    <tags>quality,geometry,crs,report</tags>
+  </pyqgis_plugin>
+</plugins>

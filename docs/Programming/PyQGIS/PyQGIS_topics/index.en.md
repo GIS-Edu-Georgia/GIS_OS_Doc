@@ -18,3 +18,4 @@ Each page solves one task with PyQGIS code. Interactive notebooks have their own
 - [Map layout](PyQGIS_Layout.md)
 - [Debugging a script](PyQGIS_Debugging.md)
 - [QGIS command and automation](PyQGIS_Processing_Automation.md)
+- [Plugin and repository](PyQGIS_Plugin.md)

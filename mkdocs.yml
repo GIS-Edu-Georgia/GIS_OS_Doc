@@ -224,6 +224,7 @@ plugins:
             "მიმოხილვა": "Overview"
             "კოდის შემოწმება (Debugging)": "Debugging a script"
             "QGIS ბრძანება და ავტომატიზაცია": "QGIS command and automation"
+            "დანამატი და რეპოზიტორია": "Plugin and repository"
             "დავალება 1": "Assignment 1"
             "დავალება 2": "Assignment 2"
             "დავალება 3": "Assignment 3"
@@ -707,6 +708,7 @@ nav:
             - რუკის კომპოზიცია: Programming/PyQGIS/PyQGIS_topics/PyQGIS_Layout.md
             - კოდის შემოწმება (Debugging): Programming/PyQGIS/PyQGIS_topics/PyQGIS_Debugging.md
             - QGIS ბრძანება და ავტომატიზაცია: Programming/PyQGIS/PyQGIS_topics/PyQGIS_Processing_Automation.md
+            - დანამატი და რეპოზიტორია: Programming/PyQGIS/PyQGIS_topics/PyQGIS_Plugin.md
          - პრაქტიკული დავალებები:
             - მიმოხილვა: Programming/PyQGIS/Practice/index.md
             - დავალება 1: Programming/PyQGIS/Practice/task_01.md
