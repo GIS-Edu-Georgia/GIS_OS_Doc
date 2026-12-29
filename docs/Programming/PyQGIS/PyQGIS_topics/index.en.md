@@ -17,3 +17,4 @@ Each page solves one task with PyQGIS code. Interactive notebooks have their own
 - [Raster statistics](PyQGIS_Raster_Statistics.md)
 - [Map layout](PyQGIS_Layout.md)
 - [Debugging a script](PyQGIS_Debugging.md)
+- [QGIS command and automation](PyQGIS_Processing_Automation.md)
